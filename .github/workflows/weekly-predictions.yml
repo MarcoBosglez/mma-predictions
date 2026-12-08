@@ -1,0 +1,36 @@
+name: Weekly predictions
+
+on:
+  # Uncomment once pipeline/scrape_ufcstats.py works, or every Monday run will fail:
+  # schedule:
+  #   - cron: "17 15 * * 1"   # Mondays 15:17 UTC (7:17 AM Pacific)
+  workflow_dispatch:         # "Run workflow" button for manual runs
+
+permissions:
+  contents: write            # lets the job commit predictions.json
+
+jobs:
+  predict:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Predict the next UFC card
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python -m pipeline.predict_upcoming
+
+      - name: Commit predictions if they changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/predictions.json
+          git diff --cached --quiet || git commit -m "Update predictions for next UFC card"
+          git push

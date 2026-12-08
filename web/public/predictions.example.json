@@ -1,0 +1,28 @@
+{
+  "event": "UFC Fight Night: Example",
+  "date": "2027-01-10",
+  "updated_at": "2027-01-05T15:17:00+00:00",
+  "fights": [
+    {
+      "red": "Fighter A",
+      "blue": "Fighter B",
+      "weight_class": "Lightweight",
+      "odds": { "red": -150, "blue": 125 },
+      "prediction": { "pick": "red", "p_red": 0.61 },
+      "other_models": {
+        "stats_only": 0.57,
+        "decision_tree": 0.6,
+        "betting_market": 0.58,
+        "markov_chain": 0.55
+      },
+      "markov_outcomes": {
+        "blue DEC": 0.29,
+        "blue KO": 0.11,
+        "blue SUB": 0.05,
+        "red DEC": 0.38,
+        "red KO": 0.12,
+        "red SUB": 0.05
+      }
+    }
+  ]
+}

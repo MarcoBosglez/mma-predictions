@@ -1,0 +1,9 @@
+numpy
+pandas
+scikit-learn==1.9.1   # pinned: the saved model in models/ was trained with this version
+joblib
+kagglehub
+requests
+beautifulsoup4
+python-dotenv
+matplotlib

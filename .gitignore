@@ -1,0 +1,25 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# data you download or scrape (re-create it instead of committing it)
+data/raw/
+data/cache/
+*.zip
+
+# next.js (once web/ is set up)
+web/node_modules/
+web/.next/
+web/.vercel/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
