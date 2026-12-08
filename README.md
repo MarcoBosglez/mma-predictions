@@ -59,10 +59,6 @@ The only key is for the odds API. It never goes in the code or in git.
 3. **GitHub:** repo → Settings → Secrets and variables → Actions → New repository secret, named `ODDS_API_KEY`.
 4. Vercel doesn't need any key. The site only reads the JSON file the Action commits.
 
-- [ ] **Start from an existing scraper:** [neelagiriaditya/ufc-scraper](https://github.com/neelagiriaditya/ufc-scraper) (MIT, Aug 2026). Scrapes every fighter, event, fight and round into SQLite and exports a `master.csv`. Completed fights only, so the upcoming card needs its own small scraper (or comes from the odds API).
-- [ ] **ufcstats.com has a bot-check:** that scraper needs a real, visible Chrome window, so scraping probably won't work on GitHub's servers. Run it on my own PC weekly (Windows Task Scheduler or a self-hosted GitHub runner) and push the new `predictions.json`.
-- [ ] **Build training features from the scraped fights:** for each fight, average each fighter's earlier fights only, so nothing from the future leaks in.
-
 ## How the weekly update works
 
 ```
@@ -91,6 +87,10 @@ Nobody has to add fights by hand or push anything.
 - [ ] **Save the key** as the `ODDS_API_KEY` GitHub secret.
 - [ ] **Run weekly:** once the scraper works, uncomment the `schedule` lines in `.github/workflows/weekly-predictions.yml`. Until then, test it with the "Run workflow" button and check the first few runs by hand.
 - [ ] **Retrain** every few months as new fights are added.
+
+- [ ] **Start from an existing scraper:** [neelagiriaditya/ufc-scraper](https://github.com/neelagiriaditya/ufc-scraper) (MIT, Aug 2026). Scrapes every fighter, event, fight and round into SQLite and exports a `master.csv`. Completed fights only, so the upcoming card needs its own small scraper (or comes from the odds API).
+- [ ] **ufcstats.com has a bot-check:** that scraper needs a real, visible Chrome window, so scraping probably won't work on GitHub's servers. Run it on my own PC weekly (Windows Task Scheduler or a self-hosted GitHub runner) and push the new `predictions.json`.
+- [ ] **Build training features from the scraped fights:** for each fight, average each fighter's earlier fights only, so nothing from the future leaks in.
 
 ### Website
 - [ ] Create the Next.js app in `web/` and deploy it on Vercel (Root Directory: `web`).
