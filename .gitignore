@@ -15,6 +15,10 @@ data/history/
 data/weekly.log
 *.zip
 
+# the model: kept off GitHub, see "What's in the repo" in the README
+mma/private/
+models/
+
 # next.js (once web/ is set up)
 web/node_modules/
 web/.next/

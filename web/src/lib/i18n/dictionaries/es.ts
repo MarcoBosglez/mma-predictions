@@ -124,7 +124,12 @@ export const es: Dictionary = {
     back: "Volver a la próxima cartelera",
   },
   footer: {
-    project: "Un proyecto estudiantil de ML · datos y fotos de ufcstats.com y ufc.com · sin afiliación con la UFC",
+    project: "Un proyecto estudiantil de ML · sin afiliación con la UFC",
     disclaimer: "No es consejo de apuestas",
+    sources: "Fuentes",
+    stats: "estadísticas de",
+    photos: "fotos, rankings y momios de",
+    pastOdds: "momios pasados de",
+    pastFights: "peleas pasadas de",
   },
 };

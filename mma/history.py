@@ -13,6 +13,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from mma.features import add_stats
+
 HISTORY_DIR = Path(__file__).resolve().parents[1] / "data" / "history"
 FIGHTS_PATH = HISTORY_DIR / "fights.csv"
 FIGHTERS_PATH = HISTORY_DIR / "fighters.csv"
@@ -169,4 +171,4 @@ def pre_fight_stats(fights, fighters):
     out["R_fighter"], out["B_fighter"] = fights["red"], fights["blue"]
     out["no_of_rounds"] = fights["scheduled_rounds"]
     out["Winner"] = fights["result"].map({"red": "Red", "blue": "Blue"})
-    return out
+    return add_stats(out) if add_stats else out

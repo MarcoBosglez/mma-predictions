@@ -47,6 +47,7 @@ mma/            notebook code as modules
   models.py       logistic regression, decision tree, stats + odds
   markov.py       Markov chain fight simulator
   history.py      each fighter's stats before a fight, from earlier fights only
+  private/        extra stats I keep to myself (not in git, the code runs without them)
 pipeline/
   build_history.py      run once: every UFC fight since 1993 -> data/history/
   update_history.py     adds new events, skips what's already saved
@@ -60,7 +61,7 @@ pipeline/
   publish.py            commits web/data/ and pushes it
   weekly.cmd            what Windows Task Scheduler runs every Monday
 data/history/   the fight history (not in git, build_history re-creates it)
-models/         saved models (small, committed so the weekly job doesn't retrain)
+models/         the trained model (not in git, pipeline.train re-creates it)
 web/            Next.js site (see web/README.md)
   data/           what the site shows: next card, past results. Written by the weekly job
 .github/workflows/weekly-predictions.yml   off: ufcstats.com needs a real browser window
@@ -93,15 +94,51 @@ The only key is for the odds API, and it's optional: without it, the job uses th
 
 ## How the weekly update works
 
+```mermaid
+flowchart LR
+  subgraph web["Websites it reads"]
+    stats["<b>ufcstats.com</b><br>results, next card,<br>fighter stats"]
+    ufc["<b>ufc.com</b><br>odds, rankings, links<br>to photos and flags"]
+  end
+
+  subgraph pc["My PC, every Monday at 9am"]
+    add["1. Add new results"]
+    history[("Fight history<br>9,000+ fights")]
+    score["2. Score the last card"]
+    read["3. Read the next card"]
+    predict["4. Predict every fight"]
+    files["5. Write web/data/"]
+  end
+
+  subgraph online["Online"]
+    github["GitHub"]
+    vercel["Vercel"]
+    visitor(["Visitor<br>English or Spanish"])
+  end
+
+  subgraph retrain["Only when I retrain"]
+    kaggle["<b>Kaggle dataset</b><br>past odds"]
+    train["Train the model"]
+  end
+
+  stats -->|past events| add --> history
+  history -->|who won| score --> files
+  stats -->|next card| read
+  ufc --> read --> predict
+  history -->|earlier fights only| predict --> files
+  files -->|6. auto-push| github -->|rebuild| vercel --> visitor
+  kaggle --> train
+  history --> train -->|trained model| predict
+
+  classDef source fill:#cfe3fb,stroke:#1c5fb5,color:#121a2c
+  classDef saved fill:#d6efd8,stroke:#2f7d3b,color:#121a2c
+  classDef model fill:#ffd2ad,stroke:#c2560a,color:#121a2c
+  class stats,ufc,kaggle source
+  class history,files saved
+  class predict,train model
 ```
-Windows Task Scheduler (every Monday) → pipeline/weekly.cmd
-  → add events finished since the last run to data/history/   (ufcstats.com)
-  → score the predictions published for them
-  → read the next card and its fighters' stats                (ufcstats.com)
-  → link photos and flags, read rankings and odds             (ufc.com, or The Odds API)
-  → run the models and write web/data/
-  → commit web/data/ and push it → Vercel redeploys the site
-```
+
+Blue is a website or dataset it reads, green is saved data, orange is the model. Everything in "My PC" is one script, `pipeline/weekly.cmd`.
 
 - **Only new data is read.** Fights, events and odds already saved are never opened again. Fighters on the next card are read once per card, so if the card is the same as last week only the event lists and odds are checked.
 - **No duplicates:** everything is saved by its ufcstats id. If nothing changed, no file is touched and nothing is pushed.
@@ -158,14 +195,15 @@ Register-ScheduledTask "MMA Preds weekly" -Action $action -Trigger $trigger -Set
 
 ## Disclaimer
 
-For entertainment and educational purposes only. **This is not betting advice.** The predictions were about 71% accurate on past fights, and accuracy doesn't mean a bet would make money: the bookmakers' cut is built into the odds, and this model was never tested for profit.
+For entertainment and educational purposes only. **This is not betting advice.** This project is not affiliated with the UFC. The predictions were about 71% accurate on past fights, and accuracy doesn't mean a bet would make money: the bookmakers' cut is built into the odds, and this model was never tested for profit.
 
 ## Credits
 
 - **Paper:** Holmes, B., McHale, I. G. and Żychaluk, K. (2023). A Markov chain model for forecasting results of mixed martial arts contests. *International Journal of Forecasting*, 39(2), 623–640. https://doi.org/10.1016/j.ijforecast.2022.01.007
-- **Data:** [Ultimate UFC Dataset](https://www.kaggle.com/datasets/mdabbert/ultimate-ufc-dataset) by mdabbert, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used to train the models. Not redistributed in this repo, it's downloaded with kagglehub.
-- **Fight history:** backfilled from the CSVs in [Greco1899/scrape_ufc_stats](https://github.com/Greco1899/scrape_ufc_stats). Not redistributed in this repo.
-- **Live data:** fighter stats from [ufcstats.com](https://www.ufcstats.com), photos, rankings and odds from [ufc.com](https://www.ufc.com), odds from [The Odds API](https://the-odds-api.com). Fighter photos belong to the UFC.
+- **Fight stats:** [ufcstats.com](https://www.ufcstats.com), the official UFC stats site. Every fight result and fighter stat comes from there. `pipeline/scrape_ufcstats.py` reads the new ones each week.
+- **Past fights:** [Greco1899/scrape_ufc_stats](https://github.com/Greco1899/scrape_ufc_stats), a ufcstats.com scraper that publishes its results as CSVs. I used those CSVs to fill in every fight since 1993 instead of opening 9,000 pages. Not redistributed in this repo.
+- **Past odds and the class project's data:** [Ultimate UFC Dataset](https://www.kaggle.com/datasets/mdabbert/ultimate-ufc-dataset) by mdabbert, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Not redistributed in this repo, it's downloaded with kagglehub.
+- **Photos, flags, rankings and current odds:** [ufc.com](https://www.ufc.com). The photos belong to the UFC. [The Odds API](https://the-odds-api.com) is an optional second source for odds.
 - **Course:** CS-545 Data Science, DigiPen Institute of Technology, Prof. Barnabas Bede.
 
 ## License

@@ -118,5 +118,13 @@ export const en: Dictionary = {
     body: "This page is not written yet. It will explain the data, the model and how its accuracy is measured.",
     back: "Back to the next card",
   },
-  footer: { project: "A student ML project · data and photos from ufcstats.com and ufc.com · not affiliated with the UFC", disclaimer: "Not betting advice" },
+  footer: {
+    project: "A student ML project · not affiliated with the UFC",
+    disclaimer: "Not betting advice",
+    sources: "Sources",
+    stats: "fight stats from",
+    photos: "photos, rankings and odds from",
+    pastOdds: "past odds from",
+    pastFights: "past fights from",
+  },
 };

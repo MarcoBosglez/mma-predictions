@@ -15,6 +15,15 @@ STAT_PAIRS = {
     "sub_att":        ("R_avg_SUB_ATT", "B_avg_SUB_ATT"),
 }
 
+# Stats that aren't in the public repo, if this copy has them. Everything works without them.
+try:
+    from mma.private.features import EXTRA_PAIRS, add_stats
+except ModuleNotFoundError as e:
+    if not (e.name or "").startswith("mma.private"):
+        raise
+    EXTRA_PAIRS, add_stats = {}, None
+STAT_PAIRS.update(EXTRA_PAIRS)
+
 FEATURES = [name + "_diff" for name in STAT_PAIRS]
 NEEDED_COLUMNS = [c for pair in STAT_PAIRS.values() for c in pair]
 

@@ -101,5 +101,13 @@ export type Dictionary = {
   };
   method: Record<Method, string>;
   how: { title: string; body: string; back: string };
-  footer: { project: string; disclaimer: string };
+  footer: {
+    project: string;
+    disclaimer: string;
+    sources: string;
+    stats: string;
+    photos: string;
+    pastOdds: string;
+    pastFights: string;
+  };
 };
