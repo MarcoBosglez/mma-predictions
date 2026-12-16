@@ -1,7 +1,9 @@
 name: Weekly predictions
 
 on:
-  # Uncomment once pipeline/scrape_ufcstats.py works, or every Monday run will fail:
+  # Keep this off: ufcstats.com needs a real browser window, which GitHub's servers don't have.
+  # The job runs on a PC instead (pipeline/weekly.cmd, see the README). To use Actions, set up a
+  # self-hosted runner on that PC and change runs-on below.
   # schedule:
   #   - cron: "17 15 * * 1"   # Mondays 15:17 UTC (7:17 AM Pacific)
   workflow_dispatch:         # "Run workflow" button for manual runs
@@ -31,6 +33,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/public/predictions.json
+          git add web/data
           git diff --cached --quiet || git commit -m "Update predictions for next UFC card"
           git push

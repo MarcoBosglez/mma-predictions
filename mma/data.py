@@ -1,5 +1,7 @@
 """Load the historical fights and turn betting odds into probabilities."""
 import os
+import re
+import unicodedata
 
 import numpy as np
 import pandas as pd
@@ -34,3 +36,29 @@ def fights_with_odds(df):
     fights["market_p_red"] = market_p_red(fights["R_odds"], fights["B_odds"])
     fights["red_won"] = (fights["Winner"] == "Red").astype(int)
     return fights
+
+
+def name_key(name):
+    """'José Aldo Jr.' -> 'josealdo', to compare names between sites."""
+    plain = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z]", "", re.sub(r"\b(jr|sr|ii|iii)\b", "", plain))
+
+
+def add_odds(fights, odds_source):
+    """Copy R_odds and B_odds from ufc-master.csv onto our own fights.
+
+    Nobody fights twice on one date, so the date plus either fighter's name identifies the
+    fight, even when the other name is spelled differently or the corners are swapped.
+    """
+    source = odds_source.dropna(subset=["R_odds", "B_odds"])
+    lookup = {}
+    for date, red, blue, r_odds, b_odds in zip(source["date"], source["R_fighter"], source["B_fighter"],
+                                               source["R_odds"], source["B_odds"]):
+        lookup[date, name_key(red)] = (r_odds, b_odds)    # (this fighter's odds, opponent's odds)
+        lookup[date, name_key(blue)] = (b_odds, r_odds)
+    out, rows = fights.copy(), []
+    for date, red, blue in zip(fights["date"], fights["R_fighter"], fights["B_fighter"]):
+        mine, theirs = lookup.get((date, name_key(red))), lookup.get((date, name_key(blue)))
+        rows.append(mine or (theirs and theirs[::-1]) or (np.nan, np.nan))
+    out[["R_odds", "B_odds"]] = np.array(rows, dtype=float)
+    return out

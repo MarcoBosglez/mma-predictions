@@ -11,6 +11,8 @@ venv/
 # data you download or scrape (re-create it instead of committing it)
 data/raw/
 data/cache/
+data/history/
+data/weekly.log
 *.zip
 
 # next.js (once web/ is set up)

@@ -19,6 +19,23 @@ The models learned from 2010–2022 fights and were tested on 2023–2026 fights
 
 The best prediction uses both the fighters' stats and the betting odds. Most of that 71% comes from the odds themselves, and even the favorite loses about 3 fights out of 10.
 
+### Update: the same test with clean stats (1,444 fights)
+
+The table above is the class project, on the Kaggle dataset. Building the website turned up two problems in that dataset's "pre-fight" averages: strikes switch from per fight to per minute during 2019, and from 2019–2020 on many averages were collected after the fight. From 2022 on, nearly every fighter making a UFC debut already has career averages.
+
+The website's models use stats rebuilt from every earlier UFC fight, so nothing from the future gets in. Odds come from the Kaggle dataset up to March 2026 and from ufc.com after that. Same split (train 2010–2022, test 2023–December 2026), without fights where someone has no earlier UFC fight. The favorite's number counts the few even-odds fights as red picks.
+
+| Predictor | Accuracy |
+|---|---|
+| **Stats + odds** | **69.8%** |
+| Betting favorite | 69.7% |
+| Logistic regression, stats only | 63.6% |
+| Decision tree | 60.9% |
+| Markov chain simulator | 59.0% |
+| Always pick the red corner | 55.3% |
+
+The conclusion holds: stats + odds and the favorite are tied. The stats-only models and the simulator are a bit weaker than they first looked.
+
 ## What's in the repo
 
 ```
@@ -29,14 +46,24 @@ mma/            notebook code as modules
   features.py     red-minus-blue stat differences
   models.py       logistic regression, decision tree, stats + odds
   markov.py       Markov chain fight simulator
+  history.py      each fighter's stats before a fight, from earlier fights only
 pipeline/
-  train.py              train and save the models (--evaluate reproduces the table above)
-  fetch_odds.py         odds for upcoming fights from The Odds API
-  scrape_ufcstats.py    next UFC card + fighter stats from ufcstats.com (stub, to do)
-  predict_upcoming.py   weekly job -> web/public/predictions.json
+  build_history.py      run once: every UFC fight since 1993 -> data/history/
+  update_history.py     adds new events, skips what's already saved
+  train.py              train and save the models (--evaluate prints the accuracy table)
+  scrape_ufcstats.py    cards, results and fighter pages from ufcstats.com
+  scrape_ufc.py         photos, countries, rankings and odds from ufc.com
+  fetch_odds.py         odds for upcoming fights from The Odds API (optional)
+  odds_history.py       odds for past fights that aren't in the Kaggle dataset
+  results.py            past cards for the site: the backtest, and scoring live predictions
+  predict_upcoming.py   weekly job -> web/data/
+  publish.py            commits web/data/ and pushes it
+  weekly.cmd            what Windows Task Scheduler runs every Monday
+data/history/   the fight history (not in git, build_history re-creates it)
 models/         saved models (small, committed so the weekly job doesn't retrain)
-web/            Next.js site (to do, see web/README.md)
-.github/workflows/weekly-predictions.yml   runs the weekly job and commits the predictions
+web/            Next.js site (see web/README.md)
+  data/           what the site shows: next card, past results. Written by the weekly job
+.github/workflows/weekly-predictions.yml   off: ufcstats.com needs a real browser window
 ```
 
 ## Run it
@@ -46,13 +73,18 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python -m pipeline.train --evaluate   # reproduces the results table
+python -m pipeline.build_history      # once, about 8 minutes
+python -m pipeline.odds_history       # once, about 10 minutes
+python -m pipeline.train --evaluate   # the clean-stats table (add --kaggle-stats for the class project's)
 python -m pipeline.train              # trains on every fight, saves models/fight_models.joblib
+python -m pipeline.results --backtest # past cards for the site
+python -m pipeline.predict_upcoming   # the weekly job: new results + next card
+python -m pipeline.publish            # commit web/data/ and push it
 ```
 
 ## Keys
 
-The only key is for the odds API. It never goes in the code or in git.
+The only key is for the odds API, and it's optional: without it, the job uses the odds shown on ufc.com. It never goes in the code or in git.
 
 1. Get a free key at [the-odds-api.com](https://the-odds-api.com).
 2. **Locally:** copy `.env.example` to `.env` and paste the key. `.env` is in `.gitignore`.
@@ -62,39 +94,55 @@ The only key is for the odds API. It never goes in the code or in git.
 ## How the weekly update works
 
 ```
-GitHub Action (every Monday, or the "Run workflow" button)
-  → scrape the next UFC card + fighter stats (ufcstats.com)
-  → fetch the odds (The Odds API)
-  → run stats + odds, the other models and the Markov simulator
-  → write web/public/predictions.json and commit it
-  → Vercel sees the commit and redeploys the site
+Windows Task Scheduler (every Monday) → pipeline/weekly.cmd
+  → add events finished since the last run to data/history/   (ufcstats.com)
+  → score the predictions published for them
+  → read the next card and its fighters' stats                (ufcstats.com)
+  → link photos and flags, read rankings and odds             (ufc.com, or The Odds API)
+  → run the models and write web/data/
+  → commit web/data/ and push it → Vercel redeploys the site
 ```
 
-Nobody has to add fights by hand or push anything.
+- **Only new data is read.** Fights, events and odds already saved are never opened again. Fighters on the next card are read once per card, so if the card is the same as last week only the event lists and odds are checked.
+- **No duplicates:** everything is saved by its ufcstats id. If nothing changed, no file is touched and nothing is pushed.
+- **It needs a PC:** ufcstats.com checks for a real browser, so an Edge or Chrome window opens for a few minutes. Closing it stops that run; the next one catches up.
+- **Odds arrive late:** fights without odds yet are predicted from stats only (`"model": "stats_only"`) until a later run finds them.
+- **Debuts:** a fighter with no earlier UFC fight has no stats, so that fight has no prediction. `no_prediction` says why.
+- **Log:** `data/weekly.log`. To run it now: `schtasks /Run /TN "MMA Preds weekly"`.
+- **Publishing:** only `web/data/` is committed; your other changes are left alone. It doesn't push if you're on another branch, GitHub is ahead, or you have commits of your own waiting. The log says which.
+
+To set the schedule up on another PC, run this in PowerShell from the repo folder:
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "$PWD\pipeline\weekly.cmd"
+$trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 9am
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask "MMA Preds weekly" -Action $action -Trigger $trigger -Settings $settings
+```
 
 ## Roadmap
 
 ### Data
-- [ ] **Scrape ufcstats.com:** upcoming events, each event's bouts, and each fighter's page (fill in `pipeline/scrape_ufcstats.py`).
-- [ ] **Add new fights every week:** after each event, scrape the results and add them to the history, so fighter stats and the training data keep growing.
-- [ ] **Fill the gap:** the Ultimate UFC Dataset stops at March 28, 2026. Look for a more recent dataset, or scrape April 2026 onward.
-- [ ] **Maybe build the dataset from scratch** from ufcstats.com, so training and weekly predictions come from the same source and the same definitions.
-- [ ] **Match fighter names** between ufcstats and the odds API (accents, "Jr.", nicknames).
-- [ ] **Feature mismatch:** ufcstats career stats (SLpM, Str. Acc., TD Avg., ...) aren't defined exactly like the dataset's averages. Compute training features the same way the scraper does, then retrain.
+- [x] **Scrape ufcstats.com:** upcoming events, each event's bouts, and each fighter's page.
+- [x] **Add new fights every week,** without duplicates.
+- [x] **Fill the gap** after March 28, 2026.
+- [x] **Build the fighter stats from scratch,** from earlier fights only, so training and weekly predictions use the same definitions.
+- [x] **Match fighter names** between ufcstats, ufc.com and the odds API.
+- [ ] **Debuts:** predict fights where someone has no earlier UFC fight.
+- [x] **Odds after March 2026,** from ufc.com's past event pages.
 
 ### Automation
-- [ ] **Odds from a JSON API:** `pipeline/fetch_odds.py` (The Odds API, 1 call per run).
-- [ ] **Save the key** as the `ODDS_API_KEY` GitHub secret.
-- [ ] **Run weekly:** once the scraper works, uncomment the `schedule` lines in `.github/workflows/weekly-predictions.yml`. Until then, test it with the "Run workflow" button and check the first few runs by hand.
+- [x] **Run weekly** on my PC with Windows Task Scheduler.
+- [ ] **Odds API key:** get one and put it in `.env`, to average many bookmakers instead of using ufc.com's odds.
+- [x] **Publish automatically:** commit and push `web/data/` after each run.
+- [x] **Score past cards:** compare `web/data/cards/` with the results.
 - [ ] **Retrain** every few months as new fights are added.
 
-- [ ] **Start from an existing scraper:** [neelagiriaditya/ufc-scraper](https://github.com/neelagiriaditya/ufc-scraper) (MIT, Aug 2026). Scrapes every fighter, event, fight and round into SQLite and exports a `master.csv`. Completed fights only, so the upcoming card needs its own small scraper (or comes from the odds API).
-- [ ] **ufcstats.com has a bot-check:** that scraper needs a real, visible Chrome window, so scraping probably won't work on GitHub's servers. Run it on my own PC weekly (Windows Task Scheduler or a self-hosted GitHub runner) and push the new `predictions.json`.
-- [ ] **Build training features from the scraped fights:** for each fight, average each fighter's earlier fights only, so nothing from the future leaks in.
-
 ### Website
-- [ ] Create the Next.js app in `web/` and deploy it on Vercel (Root Directory: `web`).
-- [ ] **Home:** the next card with the stats + odds pick for every fight.
+- [x] Create the Next.js app in `web/`.
+- [ ] Deploy it on Vercel (Root Directory: `web`).
+- [x] Feed the home page from `predictions.json` instead of the sample data.
+- [x] **Home:** the next card with the stats + odds pick for every fight.
 - [ ] **Fight page:** the other models and the Markov chain's breakdown of how the fight ends.
 - [ ] **About page:** the results table, the paper and the data credits.
 - [ ] **Disclaimer** on every page.
@@ -116,7 +164,8 @@ For entertainment and educational purposes only. **This is not betting advice.**
 
 - **Paper:** Holmes, B., McHale, I. G. and Żychaluk, K. (2023). A Markov chain model for forecasting results of mixed martial arts contests. *International Journal of Forecasting*, 39(2), 623–640. https://doi.org/10.1016/j.ijforecast.2022.01.007
 - **Data:** [Ultimate UFC Dataset](https://www.kaggle.com/datasets/mdabbert/ultimate-ufc-dataset) by mdabbert, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used to train the models. Not redistributed in this repo, it's downloaded with kagglehub.
-- **Live data:** fighter stats from [ufcstats.com](http://ufcstats.com), odds from [The Odds API](https://the-odds-api.com).
+- **Fight history:** backfilled from the CSVs in [Greco1899/scrape_ufc_stats](https://github.com/Greco1899/scrape_ufc_stats). Not redistributed in this repo.
+- **Live data:** fighter stats from [ufcstats.com](https://www.ufcstats.com), photos, rankings and odds from [ufc.com](https://www.ufc.com), odds from [The Odds API](https://the-odds-api.com). Fighter photos belong to the UFC.
 - **Course:** CS-545 Data Science, DigiPen Institute of Technology, Prof. Barnabas Bede.
 
 ## License

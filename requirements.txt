@@ -5,5 +5,8 @@ joblib
 kagglehub
 requests
 beautifulsoup4
+lxml
+playwright      # opens the Edge or Chrome already installed, no extra download
+pycountry
 python-dotenv
 matplotlib
