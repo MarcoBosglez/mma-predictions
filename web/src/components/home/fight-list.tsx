@@ -17,7 +17,7 @@ export function FightList({ card }: { card: Card }) {
   const boutsIn = (which: Tab) => card.bouts.filter((b) => which === "all" || b.segment === which);
 
   return (
-    <section className="mt-11">
+    <section id="card" className="mt-11 scroll-mt-6">
       <SectionHeading
         title={t.card.title}
         meta={t.card.meta(weekdayDate(card.date, locale).replace(",", ""), shortDate(card.updated, locale))}

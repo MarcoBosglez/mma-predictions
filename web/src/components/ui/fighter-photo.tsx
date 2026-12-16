@@ -2,11 +2,14 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import type { Fighter } from "@/lib/data";
+import type { PastFighter } from "@/lib/data";
 
 // Fills its parent, which must be positioned. Photos load straight from
 // ufc.com; without one, or if it fails to load, a silhouette shows.
-export function FighterPhoto({ fighter, large = false }: { fighter: Fighter; large?: boolean }) {
+export function FighterPhoto({ fighter, large = false }: {
+  fighter: PastFighter & { photoLarge?: string };
+  large?: boolean;
+}) {
   const [failed, setFailed] = useState(false);
   const src = (large && fighter.photoLarge) || fighter.photo;
 

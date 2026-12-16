@@ -4,6 +4,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { FighterMeta } from "@/components/ui/fighter-meta";
 import { FighterPhoto } from "@/components/ui/fighter-photo";
 import { FlagTab } from "@/components/ui/flag-tab";
+import { MethodChart } from "@/components/ui/method-chart";
 import { KindTag, MarketTag, PickTag } from "@/components/ui/tags";
 import type { Card, Fighter } from "@/lib/data";
 import { readBout, type Side, type Split } from "@/lib/derive";
@@ -156,6 +157,7 @@ export function MainEvent({ card }: { card: Card }) {
               </>
             )}
           </div>
+          <MethodChart bout={bout} className="mt-5 border-t border-line pt-4" />
         </div>
 
         <FighterCard fighter={bout.blue} side="blue" {...tags("blue")} />

@@ -20,6 +20,7 @@ from mma.data import market_p_red
 from mma.features import NEEDED_COLUMNS, add_diff_features
 from mma.history import FIGHT_COLUMNS, load_fighters, load_fights, pre_fight_stats
 from mma.markov import simulate_many
+from mma.methods import usual_methods, win_methods
 from pipeline import scrape_ufc as ufc
 from pipeline import scrape_ufcstats as ufcstats
 from pipeline.fetch_odds import fetch_upcoming_odds
@@ -30,6 +31,7 @@ from pipeline.update_history import update, upsert_fighters
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "models" / "fight_models.joblib"
 OUT_PATH = DATA_DIR / "predictions.json"
+NUMBERS_PATH = DATA_DIR / "numbers.json"
 STATS = ("record", "sig_str_landed_per_min", "sig_str_accuracy_pct", "sig_str_absorbed_per_min", "sig_str_defense_pct",
          "td_per_15_min", "td_accuracy_pct", "td_defense_pct", "sub_att_per_15_min")
 
@@ -123,6 +125,7 @@ def predict(frame):
         return out
     # the stats + odds model needs a number; its answer is dropped below when there are no odds
     preds = models.predict(ready.assign(market_p_red=ready["market_p_red"].fillna(0.5)))
+    usual = usual_methods(load_fights())
     for fid, row in ready.iterrows():
         p = preds.loc[fid]
         has_odds = pd.notna(row["market_p_red"])
@@ -136,6 +139,7 @@ def predict(frame):
                              "betting_market": round(float(p["betting_market"]), 3) if has_odds else None,
                              "markov_chain": round(p_sim, 3)},
             "markov_outcomes": {k: round(v, 3) for k, v in sorted(outcomes.items())},
+            "win_methods": win_methods(row, outcomes, float(p[name]), usual),   # what the site shows
         }
     return out
 
@@ -177,10 +181,21 @@ def write_if_changed(path, data):
     return True
 
 
+def save_numbers():
+    """The counts on the site's About page."""
+    fights = load_fights()
+    write_if_changed(NUMBERS_PATH, {
+        "fights": len(fights), "fighters": len({*fights["red_id"], *fights["blue_id"]}),
+        "events": fights["event_id"].nunique(), "since": f"{fights['date'].min():%Y-%m-%d}",
+        "trained_on": int(joblib.load(MODEL_PATH).scaler.n_samples_seen_),
+    })
+
+
 def main():
     event, bouts, fighters, earlier = scrape()
     update_odds()
     score_live_cards()
+    save_numbers()
     if not bouts:
         print("No upcoming card announced.")
         return

@@ -27,6 +27,11 @@ export function MarketTag({ pct }: { pct: number }) {
   );
 }
 
+export function WinnerTag() {
+  const { t } = useLocale();
+  return <span className={cn(SMALL_TAG, "bg-ink text-bg")}>{t.past.winner}</span>;
+}
+
 const KIND_CLASS: Record<BoutKind, string> = {
   agree: "text-agree",
   upset: "bg-upset/14 text-upset",

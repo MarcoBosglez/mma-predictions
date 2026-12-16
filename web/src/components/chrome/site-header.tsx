@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LanguageButton } from "@/components/chrome/language-button";
 import { Logo } from "@/components/chrome/logo";
-import { PrefsPill } from "@/components/chrome/prefs-pill";
 import { useLocale } from "@/components/providers/locale-provider";
 import { cn } from "@/lib/utils";
 
@@ -13,8 +13,8 @@ export function SiteHeader() {
 
   const items = [
     { href: "/", label: t.nav.nextCard },
-    { href: "/#past", label: t.nav.past },
-    { href: "/how-it-works", label: t.nav.how },
+    { href: "/past", label: t.nav.past },
+    { href: "/about", label: t.nav.about },
   ];
 
   return (
@@ -28,12 +28,13 @@ export function SiteHeader() {
         className="glass order-last flex w-full justify-between gap-1 rounded-pill p-[5px] wide:order-none wide:w-auto"
       >
         {items.map(({ href, label }) => {
-          const active = pathname === href;
+          // An event's page belongs to Past cards.
+          const active = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
           return (
             <Link
               key={href}
               href={href}
-              aria-current={active ? "page" : undefined}
+              aria-current={active ? (pathname === href ? "page" : "true") : undefined}
               className={cn(
                 "ui-label grow rounded-pill px-2.5 py-2 text-center text-[13px] leading-tight transition-colors desk:px-[15px] desk:text-sm wide:grow-0",
                 active ? "bg-accent text-accent-ink shadow-[0_6px_18px_rgba(255,106,19,.25)]" : "hover:bg-panel2",
@@ -45,7 +46,7 @@ export function SiteHeader() {
         })}
       </nav>
 
-      <PrefsPill />
+      <LanguageButton />
     </header>
   );
 }

@@ -1,10 +1,10 @@
-import type { Fighter } from "@/lib/data";
+import type { PastFighter } from "@/lib/data";
 import type { Side } from "@/lib/derive";
 import { cn } from "@/lib/utils";
 
 // The fighter's flag from ufc.com, in the card's outer top corner, fading
 // toward the middle. The country code next to the record says the same.
-export function FlagTab({ fighter, side }: { fighter: Fighter; side: Side }) {
+export function FlagTab({ fighter, side }: { fighter: PastFighter; side: Side }) {
   return (
     <span
       aria-hidden="true"

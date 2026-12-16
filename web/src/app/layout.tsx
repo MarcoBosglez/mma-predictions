@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { Anton, Archivo_Narrow, IBM_Plex_Mono, Inter_Tight } from "next/font/google";
 import "./globals.css";
 
-import { ThemeProvider } from "@/components/providers/theme-provider";
 import { LocaleProvider } from "@/components/providers/locale-provider";
 import { Notice } from "@/components/chrome/notice";
 import { SiteFooter } from "@/components/chrome/site-footer";
 import { SiteHeader } from "@/components/chrome/site-header";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
+import { AUTHOR, GITHUB } from "@/lib/site";
 
 // Headlines, names and big numbers.
 const anton = Anton({
@@ -45,6 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: "MMA Preds", template: "%s · MMA Preds" },
     description: DICTIONARIES[await getLocale()].description,
+    authors: [{ name: AUTHOR, url: GITHUB }],
   };
 }
 
@@ -54,30 +55,20 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html
       lang={locale}
       data-scroll-behavior="smooth"
-      suppressHydrationWarning
       className={`${anton.variable} ${archivoNarrow.variable} ${interTight.variable} ${plexMono.variable}`}
     >
       <body>
-        {/* Follows the system setting until the visitor uses the toggle;
-            next-themes saves that choice in localStorage. */}
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          value={{ dark: "theme-night", light: "theme-paper" }}
-        >
-          <LocaleProvider initial={locale}>
-            <div className="poster">
-              <div aria-hidden="true" className="poster-edge" />
-              <div className="relative mx-auto max-w-[1180px] px-4 desk:px-7">
-                <SiteHeader />
-                <Notice />
-                {children}
-                <SiteFooter />
-              </div>
+        <LocaleProvider initial={locale}>
+          <div className="poster">
+            <div aria-hidden="true" className="poster-edge" />
+            <div className="relative mx-auto max-w-[1180px] px-4 desk:px-7">
+              <SiteHeader />
+              <Notice />
+              {children}
+              <SiteFooter />
             </div>
-          </LocaleProvider>
-        </ThemeProvider>
+          </div>
+        </LocaleProvider>
       </body>
     </html>
   );

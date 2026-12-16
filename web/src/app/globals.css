@@ -1,13 +1,10 @@
 @import "tailwindcss";
 
-/* ─── Themes ─────────────────────────────────────────────────────────
-   next-themes puts .theme-night or .theme-paper on <html> before first
-   paint. Night also sits on :root so the page still has colors when
-   JavaScript is off.
+/* ─── Colors ─────────────────────────────────────────────────────────
    Model is always orange and market always blue, a pair that stays
    apart with color blindness. --win/--agree and --loss/--upset reuse it. */
-:root,
-.theme-night {
+:root {
+  color-scheme: dark;
   --bg: #0e1730;
   --ink: #f3e8d2;
   --ink2: #b9a88c;
@@ -32,33 +29,6 @@
   --glow-b: rgba(78, 161, 255, 0.18);
   --grain-opacity: 0.16;
   --grain-blend: overlay;
-}
-
-.theme-paper {
-  --bg: #e8ecf3;
-  --ink: #121a2c;
-  --ink2: #56607a;
-  --line: rgba(18, 26, 44, 0.12);
-  --panel: rgba(255, 255, 255, 0.55);
-  --panel2: rgba(255, 255, 255, 0.75);
-  --track: rgba(27, 20, 15, 0.08);
-  --on-bg: #e25a0c;
-  --on-ink: #fff;
-  --model: #c25400;
-  --model-ink: #fff;
-  --market: #1d5fae;
-  --market-ink: #fff;
-  --dot-ink: #fff;
-  --foot: rgba(27, 20, 15, 0.04);
-  --foot-main: linear-gradient(90deg, rgba(226, 90, 12, 0.28), rgba(226, 90, 12, 0.04));
-  --row-alt: rgba(27, 20, 15, 0.025);
-
-  --dots: rgba(18, 26, 44, 0.13);
-  --halftone: rgba(226, 90, 12, 0.45);
-  --glow-a: rgba(226, 90, 12, 0.14);
-  --glow-b: rgba(29, 95, 174, 0.12);
-  --grain-opacity: 0.22;
-  --grain-blend: multiply;
 }
 
 :root {
@@ -218,11 +188,4 @@
   inset: 0 0 auto;
   height: 8px;
   background: repeating-linear-gradient(90deg, var(--on-bg) 0 40px, var(--market) 40px 80px);
-}
-
-/* The theme button names the theme you would switch to. CSS picks the
-   label, so the server HTML is right for either theme. */
-.theme-paper .when-night,
-html:not(.theme-paper) .when-paper {
-  display: none;
 }

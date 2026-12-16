@@ -26,3 +26,17 @@ export function weekdayDate(iso: string, locale: Locale) {
   const day = NAMES[locale].days[new Date(`${iso}T00:00:00Z`).getUTCDay()];
   return locale === "es" ? `${day} ${shortDate(iso, locale)}` : `${day}, ${shortDate(iso, locale)}`;
 }
+
+const FULL_MONTHS: Record<Locale, string[]> = {
+  en: "January February March April May June July August September October November December".split(" "),
+  es: "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" "),
+};
+
+// "2026-12" -> "December 2026" / "diciembre 2026"
+export function monthYear(month: string, locale: Locale) {
+  const [year, number] = month.split("-");
+  return `${FULL_MONTHS[locale][Number(number) - 1]} ${year}`;
+}
+
+// "9,048". Written by hand for the same reason as the names above.
+export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ",");

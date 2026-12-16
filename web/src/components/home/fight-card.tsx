@@ -1,12 +1,14 @@
 "use client";
 
 import { useLocale } from "@/components/providers/locale-provider";
+import { Avatar } from "@/components/ui/avatar";
+import { CompareRow } from "@/components/ui/compare-row";
 import { FighterMeta } from "@/components/ui/fighter-meta";
-import { FighterPhoto } from "@/components/ui/fighter-photo";
 import { FlagTab } from "@/components/ui/flag-tab";
+import { MethodChart } from "@/components/ui/method-chart";
 import { KindTag, PickTag } from "@/components/ui/tags";
 import type { Bout, Fighter } from "@/lib/data";
-import { readBout, type Side, type Split } from "@/lib/derive";
+import { readBout, type Side } from "@/lib/derive";
 import { shortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -18,14 +20,7 @@ function Corner({ fighter, side, picked }: { fighter: Fighter; side: Side; picke
         side === "blue" && "flex-row-reverse text-right",
       )}
     >
-      <span
-        className={cn(
-          "relative size-11 flex-none overflow-hidden rounded-pill border-2 bg-panel2 tablet:size-14",
-          picked ? "border-model ring-3 ring-model/25" : "border-line",
-        )}
-      >
-        <FighterPhoto fighter={fighter} />
-      </span>
+      <Avatar fighter={fighter} picked={picked} className="size-11 tablet:size-14" />
       <div className="min-w-0">
         <h3 className="font-display text-[17px] leading-[1.1] tracking-[.01em] uppercase tablet:truncate tablet:text-[23px]">
           {fighter.name}
@@ -37,59 +32,6 @@ function Corner({ fighter, side, picked }: { fighter: Fighter; side: Side; picke
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-// The fill is red's share, measured from the left; the tick marks 50%.
-// Without a number the bar stays empty and `missing` says why.
-function CompareRow({
-  label,
-  split,
-  missing,
-  names,
-  source,
-}: {
-  label: string;
-  split: Split | null;
-  missing: string;
-  names: Record<Side, string>;
-  source: "model" | "market";
-}) {
-  return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-[13px] tablet:grid-cols-[74px_minmax(0,1fr)_200px]">
-      <span
-        className={cn(
-          "font-ui text-[11px] font-bold tracking-[.12em] uppercase",
-          source === "model" ? "text-model" : "text-market",
-        )}
-      >
-        {label}
-      </span>
-      <span
-        aria-hidden="true"
-        className="relative order-last col-span-2 h-[9px] overflow-hidden rounded-pill bg-track tablet:order-none tablet:col-span-1"
-      >
-        {split && (
-          <span
-            className={cn("absolute inset-y-0 left-0 rounded-pill", source === "model" ? "bg-model" : "bg-market")}
-            style={{ width: `${split.red}%` }}
-          />
-        )}
-        <span className="absolute inset-y-0 left-1/2 w-0.5 bg-bg opacity-90" />
-      </span>
-      {split ? (
-        <span>
-          <b>
-            {names[split.side]} {split.pct}%
-          </b>{" "}
-          <span className="font-mono text-xs text-ink2">
-            · {split.red}–{split.blue}
-          </span>
-        </span>
-      ) : (
-        <span className="text-ink2">{missing}</span>
-      )}
     </div>
   );
 }
@@ -133,6 +75,7 @@ export function FightCard({ bout, date }: { bout: Bout; date: string }) {
       <div className="relative flex flex-col gap-2 px-3.5 pb-3.5 tablet:px-[22px]">
         <CompareRow label={t.common.model} split={model} missing={t.card.noPick} names={names} source="model" />
         <CompareRow label={t.common.market} split={market} missing={t.card.noMarket} names={names} source="market" />
+        <MethodChart bout={bout} className="mt-1.5 border-t border-line pt-3" />
       </div>
 
       <div

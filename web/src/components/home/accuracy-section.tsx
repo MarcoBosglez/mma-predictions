@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { AccuracyChart, type ChartMode } from "@/components/home/accuracy-chart";
 import { useLocale } from "@/components/providers/locale-provider";
 import { PillButton } from "@/components/ui/pill-button";
@@ -141,6 +143,13 @@ export function AccuracySection({ accuracy }: { accuracy: Accuracy }) {
           </div>
         </div>
       </div>
+
+      <Link
+        href="/past"
+        className="ui-label mt-4 inline-flex h-11 items-center gap-1.5 rounded-pill bg-accent pr-3.5 pl-5 text-sm text-accent-ink"
+      >
+        {t.accuracy.seeCards} <ChevronRight size={18} aria-hidden="true" />
+      </Link>
     </section>
   );
 }

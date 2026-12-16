@@ -5,6 +5,8 @@
 web/data/results.json has one entry per event, keyed by its ufcstats id:
   live: true   predictions published before the event (web/data/cards/), scored by the weekly job
   live: false  backtest: a model trained on fights up to 2022, run on events from 2023 on
+Each event has its whole card. Only fights with a winner, the model's number and the market's
+number count toward the score: the site shows the rest without a right or wrong.
 Scored events are never changed or added twice. A live card replaces its own backtest.
 """
 import argparse
@@ -29,43 +31,58 @@ METHODS = {"KO/TKO": "ko", "TKO - Doctor's Stoppage": "ko", "Submission": "sub",
            "Decision - Split": "sd", "Decision - Majority": "md", "DQ": "dq"}
 
 
-def training_data(kaggle):
-    """Every fight with odds, a winner and both fighters' stats. Odds: Kaggle first, then ufc.com."""
+def fights_and_odds(kaggle):
+    """Every fight with both fighters' stats and the market's odds, where known. Odds: Kaggle first, then ufc.com."""
     fights = add_odds(pre_fight_stats(load_fights(), load_fighters()), kaggle)
     extra = load_odds().set_index("fight_id")
     for col in ("R_odds", "B_odds"):
         fights[col] = fights[col].fillna(fights["fight_id"].map(extra[col]).astype(float))
-    return add_diff_features(fights_with_odds(fights))
+    fights["market_p_red"] = market_p_red(fights["R_odds"], fights["B_odds"])
+    return fights
 
 
-def score_bout(fight, p_red, market_red):
-    """One past fight for the site. p_red and market_red are chances from 0 to 1."""
-    red_won = fight["result"] == "red"
-    model_red, market_is_red = p_red >= 0.5, market_red >= 0.5
+def training_data(kaggle):
+    """The fights with odds, a winner and both fighters' stats."""
+    return add_diff_features(fights_with_odds(fights_and_odds(kaggle)))
+
+
+def percent(p):
+    """4 decimals, so a 49.997% stays on its side of 50 when the site rounds it."""
+    return None if pd.isna(p) else round(100 * float(p), 4)
+
+
+def past_bout(fight, p_red, market_red, debuts):
+    """One past fight for the site. p_red and market_red are red's chances from 0 to 1, or NaN."""
     return {
-        "order": int(fight["card_order"]),
-        "winner": fight["red"] if red_won else fight["blue"], "loser": fight["blue"] if red_won else fight["red"],
-        "modelPickedWinner": bool(model_red == red_won), "modelPct": round(100 * max(p_red, 1 - p_red)),
-        "marketPickedWinner": bool(market_is_red == red_won),
-        "marketPct": round(100 * max(market_red, 1 - market_red)),
-        "upset": bool(model_red != market_is_red),    # the model went against the market
-        "method": METHODS.get(fight["method"], "other"), "round": int(fight["round"]),
+        "id": fight["fight_id"], "order": int(fight["card_order"]),
+        "red": fight["red"], "redId": fight["red_id"], "blue": fight["blue"], "blueId": fight["blue_id"],
+        "result": fight["result"], "weightClass": fight["weight_class"], "titleBout": bool(fight["title_bout"]),
+        "modelRed": percent(p_red), "marketRed": percent(market_red), "debuts": debuts,
+        "method": METHODS.get(fight["method"], "other"), "round": int(fight["round"]), "time": fight["time"],
     }
 
 
-def score_event(fights, chances, live):
-    """chances: {fight_id: (model's P(red), market's P(red))}. Draws and no contests don't count."""
-    fights = fights[fights["fight_id"].isin(list(chances)) & fights["result"].isin(["red", "blue"])]
-    if fights.empty:
-        return None
+def score_event(fights, chances, debuts, live):
+    """One past event for the site, or None if no fight can be scored.
+
+    chances: {fight_id: (model's P(red), market's P(red))}, NaN where there's no number
+    debuts:  {fight_id: names of the fighters with no earlier UFC fight}
+    """
     fights = fights.sort_values("card_order")
-    first, won = fights.iloc[0], (fights["result"] == "red").to_numpy()
-    p = np.array([chances[i] for i in fights["fight_id"]], dtype=float).clip(0.001, 0.999)
-    loss = -np.log(np.where(won[:, None], p, 1 - p)).mean(axis=0)
+    nothing = (np.nan, np.nan)
+    p = np.array([chances.get(i, nothing) for i in fights["fight_id"]], dtype=float)
+    scored = fights["result"].isin(["red", "blue"]).to_numpy() & ~np.isnan(p).any(axis=1)
+    if not scored.any():
+        return None
+    won = (fights["result"] == "red").to_numpy()[scored]
+    sure = p[scored].clip(0.001, 0.999)
+    loss = -np.log(np.where(won[:, None], sure, 1 - sure)).mean(axis=0)
+    first = fights.iloc[0]
     return {
-        "eventId": first["event_id"], "title": first["event"].split(": ", 1)[-1], "date": f"{first['date']:%Y-%m-%d}",
+        "eventId": first["event_id"], "event": first["event"], "date": f"{first['date']:%Y-%m-%d}",
         "live": live, "logLossModel": round(float(loss[0]), 3), "logLossMarket": round(float(loss[1]), 3),
-        "bouts": [score_bout(f, *chances[f["fight_id"]]) for _, f in fights.iterrows()],
+        "bouts": [past_bout(f, *chances.get(f["fight_id"], nothing), debuts.get(f["fight_id"], []))
+                  for _, f in fights.iterrows()],
     }
 
 
@@ -89,17 +106,28 @@ def save_results(events):
 
 
 def backtest():
-    data = training_data(load_history())
-    train = data[data["date"].dt.year <= LAST_TRAINING_YEAR]
-    test = data[data["date"].dt.year > LAST_TRAINING_YEAR]
-    model_red = FightModels().fit(train).predict(test)["stats_odds"]
-    chances = dict(zip(test["fight_id"], zip(model_red, test["market_p_red"])))
+    kaggle = load_history()
+    data = training_data(kaggle)
+    models = FightModels().fit(data[data["date"].dt.year <= LAST_TRAINING_YEAR])
+    fights = fights_and_odds(kaggle)
+    fights = fights[fights["date"].dt.year > LAST_TRAINING_YEAR]
+
+    ready = add_diff_features(fights)
+    # like the weekly job: stats + odds, or stats only for a fight the market has no number for
+    preds = models.predict(ready.assign(market_p_red=ready["market_p_red"].fillna(0.5)))
+    p_red = preds["stats_odds"].where(ready["market_p_red"].notna(), preds["logistic_regression"])
+    model_red = dict(zip(ready["fight_id"], p_red))
+    chances = {i: (model_red.get(i, np.nan), market) for i, market in zip(fights["fight_id"], fights["market_p_red"])}
+    debuts = {f["fight_id"]: [f[name] for name, corner in (("red", "R_"), ("blue", "B_"))
+                              if pd.isna(f[corner + "avg_SIG_STR_landed"])] for _, f in fights.iterrows()}
+
     events = {e["eventId"]: e for e in load_results() if e["live"]}
-    for event_id, card in test.groupby("event_id"):
+    for event_id, card in fights.groupby("event_id"):
         if event_id not in events:
-            events[event_id] = score_event(card, chances, live=False)
-    save_results([e for e in events.values() if e])
-    print(f"{len(events)} events, {len(test)} fights -> {RESULTS_PATH}")
+            events[event_id] = score_event(card, chances, debuts, live=False)
+    events = [e for e in events.values() if e]
+    save_results(events)
+    print(f"{len(events)} events, {sum(len(e['bouts']) for e in events)} fights -> {RESULTS_PATH}")
 
 
 def score_live_cards():
@@ -112,23 +140,26 @@ def score_live_cards():
         finished = fights[fights["event_id"] == event_id]
         if finished.empty or events.get(event_id, {}).get("live"):
             continue
-        chances = {}
+        chances, debuts = {}, {}
         for f in card["fights"]:
-            # a fight only counts if both sides had a number before the event
-            if f["prediction"] and f["odds"]:
-                market = float(market_p_red(f["odds"]["red"], f["odds"]["blue"]))
-                chances[f["fight_id"]] = (f["prediction"]["p_red"], market)
+            model = f["prediction"]["p_red"] if f["prediction"] else np.nan
+            market = float(market_p_red(f["odds"]["red"], f["odds"]["blue"])) if f["odds"] else np.nan
+            chances[f["fight_id"]] = (model, market)
+            why = f.get("no_prediction") or {}
+            debuts[f["fight_id"]] = why["fighters"] if why.get("reason") == "debut" else []
         # ufcstats can list the corners the other way round once the fight is over
         card_red = {f["fight_id"]: f["red"]["fighter_id"] for f in card["fights"]}
         for fid, red_id in zip(finished["fight_id"], finished["red_id"]):
             if fid in chances and card_red[fid] != red_id:
                 chances[fid] = tuple(1 - p for p in chances[fid])
-        scored = score_event(finished, chances, live=True)
+        scored = score_event(finished, chances, debuts, live=True)
         if scored:
             events[event_id] = scored
             added += 1
-            right = sum(b["modelPickedWinner"] for b in scored["bouts"])
-            print(f"scored {card['event']}: {right} of {len(scored['bouts'])} right")
+            counted = [b for b in scored["bouts"] if b["result"] in ("red", "blue")
+                       and b["modelRed"] is not None and b["marketRed"] is not None]
+            right = sum((b["modelRed"] >= 50) == (b["result"] == "red") for b in counted)
+            print(f"scored {card['event']}: {right} of {len(counted)} right")
     if added:
         save_results(list(events.values()))
     return added

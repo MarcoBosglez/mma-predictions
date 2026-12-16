@@ -122,6 +122,30 @@ def match_bout(red, blue, bouts):
     return best[1] if best[0] >= 0.75 else None
 
 
+def event_paths(name, date):
+    """Addresses a past event could have on ufc.com."""
+    numbered = re.match(r"UFC (\d+)", name)
+    if numbered:
+        return [f"/event/ufc-{numbered[1]}"]
+    by_date = f"/event/ufc-fight-night-{date:%B-%d-%Y}".lower()
+    by_name = "/event/" + re.sub(r"[^a-z0-9]+", "-", name.split(":")[0].lower()).strip("-")
+    return [by_date, by_name] if "Fight Night" in name else [by_name, by_date]
+
+
+def past_card(name, date, fights):
+    """The ufc.com side of a finished event: {fight_id: (ufc.com red, ufc.com blue)}."""
+    for path in event_paths(name, date):
+        try:
+            bouts = parse_card(get(BASE + path).text)
+        except requests.HTTPError:
+            continue
+        matches = {f.fight_id: match_bout(f.red, f.blue, bouts) for f in fights.itertuples()}
+        found = {i: m[:2] for i, m in matches.items() if m}
+        if found:
+            return found
+    return {}
+
+
 def large_photo(profile_path):
     """The bigger picture on a fighter's own page, for the main event. None if there isn't one."""
     try:

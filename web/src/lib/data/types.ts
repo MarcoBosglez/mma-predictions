@@ -21,6 +21,10 @@ export type Segment = "main" | "prelims";
 export type Position = "main-event" | "co-main";
 export type Method = "ko" | "sub" | "ud" | "sd" | "md" | "dq" | "other";
 
+// A chance for each way of winning, in percent.
+export type WinMethod = "ko" | "sub" | "dec";
+export type MethodChances = Record<WinMethod, number>;
+
 export type Fighter = {
   name: string;
   lastName: string;
@@ -46,44 +50,63 @@ export type Bout = {
   modelRed?: number; // missing when there's nothing to predict from
   marketRed?: number; // missing until the market posts the fight
   debuts: string[]; // last names of fighters with no earlier UFC fight
+  // Each corner's three add up to the model's chance for it.
+  methods?: { red: MethodChances; blue: MethodChances };
 };
 
 export type Card = {
+  series?: string; // same split as in PastEvent
+  title: string;
   date: string; // YYYY-MM-DD
   updated: string; // YYYY-MM-DD
   bouts: Bout[]; // main event first
 };
 
+export type Outcome = "red" | "blue" | "draw" | "nc";
+
+export type PastFighter = Pick<Fighter, "name" | "lastName" | "country" | "flag" | "photo">;
+
 export type PastBout = {
+  id: string;
   order: number; // place on the card, 0 = main event
-  winner: string;
-  loser: string;
-  modelPickedWinner: boolean;
-  modelPct: number; // the model's chance for whoever it picked
-  marketPickedWinner: boolean;
-  marketPct: number; // the market's chance for whoever it favored
-  upset: boolean; // the model picked against the market
+  red: PastFighter;
+  blue: PastFighter;
+  result: Outcome;
+  weightClass: WeightClass;
+  titleBout: boolean;
+  modelRed?: number; // same meaning as in Bout
+  marketRed?: number;
+  debuts: string[];
   method: Method;
   round: number;
+  time: string; // into the last round, "4:12"
 };
 
 export type PastEvent = {
-  eventId: string;
-  title: string;
+  id: string;
+  series?: string; // "UFC 335", "UFC Fight Night"
+  title: string; // "Oliveira vs. Lopes"
   date: string;
   live: boolean; // true: predictions published before the event. false: backtest.
   logLossModel: number;
   logLossMarket: number;
-  bouts: PastBout[]; // main event first; only fights both sides had a number for
+  bouts: PastBout[]; // main event first
 };
 
-// One card in the accuracy chart: how many fights each side called right.
+// One card's score: how many fights each side called right. `fights` only
+// counts the ones with a winner and a number from both.
 export type AccuracyPoint = {
   id: string;
   date: string;
   model: number;
   market: number;
   fights: number;
+};
+
+// One row of the Past cards page.
+export type PastEventRow = AccuracyPoint & Pick<PastEvent, "series" | "title" | "live"> & {
+  onCard: number;
+  headliners: PastFighter[]; // the main event
 };
 
 export type Season = {
@@ -97,5 +120,15 @@ export type Accuracy = {
   upsetPicks: { hit: number; total: number };
   cards: AccuracyPoint[]; // oldest first
   seasons: Season[];
+  tested: { modelPct: number; marketPct: number; n: number }; // every season together
   backtest: boolean; // some of these numbers come from the backtest
+};
+
+// What the data holds, for the About page.
+export type Numbers = {
+  fights: number;
+  fighters: number;
+  events: number;
+  since: string; // date of the first event
+  trained_on: number;
 };

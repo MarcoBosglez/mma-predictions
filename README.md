@@ -46,6 +46,7 @@ mma/            notebook code as modules
   features.py     red-minus-blue stat differences
   models.py       logistic regression, decision tree, stats + odds
   markov.py       Markov chain fight simulator
+  methods.py      each fighter's chance of winning by KO, submission or decision
   history.py      each fighter's stats before a fight, from earlier fights only
   private/        extra stats I keep to myself (not in git, the code runs without them)
 pipeline/
@@ -56,6 +57,7 @@ pipeline/
   scrape_ufc.py         photos, countries, rankings and odds from ufc.com
   fetch_odds.py         odds for upcoming fights from The Odds API (optional)
   odds_history.py       odds for past fights that aren't in the Kaggle dataset
+  photos.py             photo and flag links for the fighters on past cards
   results.py            past cards for the site: the backtest, and scoring live predictions
   predict_upcoming.py   weekly job -> web/data/
   publish.py            commits web/data/ and pushes it
@@ -79,6 +81,7 @@ python -m pipeline.odds_history       # once, about 10 minutes
 python -m pipeline.train --evaluate   # the clean-stats table (add --kaggle-stats for the class project's)
 python -m pipeline.train              # trains on every fight, saves models/fight_models.joblib
 python -m pipeline.results --backtest # past cards for the site
+python -m pipeline.photos             # once, about 11 minutes: photo links for the past cards
 python -m pipeline.predict_upcoming   # the weekly job: new results + next card
 python -m pipeline.publish            # commit web/data/ and push it
 ```
@@ -180,9 +183,11 @@ Register-ScheduledTask "MMA Preds weekly" -Action $action -Trigger $trigger -Set
 - [ ] Deploy it on Vercel (Root Directory: `web`).
 - [x] Feed the home page from `predictions.json` instead of the sample data.
 - [x] **Home:** the next card with the stats + odds pick for every fight.
-- [ ] **Fight page:** the other models and the Markov chain's breakdown of how the fight ends.
-- [ ] **About page:** the results table, the paper and the data credits.
-- [ ] **Disclaimer** on every page.
+- [x] **Past cards:** every 2026 card by month, with each fight's picks and result.
+- [ ] **Fight page:** both fighters' career stats side by side.
+- [x] **About page:** who made it, the numbers and how it works.
+- [x] **Disclaimer** on every page.
+- [x] **Method of victory:** how each fight could end.
 
 ### Model ideas (from the presentation)
 - [ ] **Zero chances:** give fighters with no UFC knockouts a small chance instead of zero.
