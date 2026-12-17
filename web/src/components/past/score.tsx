@@ -3,22 +3,12 @@
 import { useLocale } from "@/components/providers/locale-provider";
 import { cn } from "@/lib/utils";
 
-// "MODEL 6/9": fights called right out of the ones that count.
-export function Score({
-  source,
-  right,
-  total,
-  large = false,
-}: {
-  source: "model" | "market";
-  right: number;
-  total: number;
-  large?: boolean;
-}) {
+// "PICKS RIGHT 6/9", out of the fights that count.
+export function Score({ right, total, large = false }: { right: number; total: number; large?: boolean }) {
   const { t } = useLocale();
   return (
     <span className="block">
-      <span className={cn("kicker block", source === "model" ? "text-model" : "text-market")}>{t.common[source]}</span>
+      <span className="kicker block whitespace-nowrap text-model">{t.compare.right}</span>
       <span className={cn("mt-1 block font-display leading-none tracking-[.01em]", large ? "text-[42px]" : "text-[24px]")}>
         {right}/{total}
       </span>

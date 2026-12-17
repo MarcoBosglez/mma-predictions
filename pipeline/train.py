@@ -25,6 +25,18 @@ from pipeline.results import training_data
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "fight_models.joblib"
 
 
+def retrain():
+    """Train the site's model on every finished fight and save it. The weekly job does this before each new card."""
+    model = SiteModel().fit(load_fights(), load_fighters())
+    # fights only get added, so fewer than last time means something is missing from data/history/
+    if MODEL_PATH.exists() and model.trained_on < (before := joblib.load(MODEL_PATH).trained_on):
+        print(f"Kept the saved model: it learned from {before} fights, and now there are only {model.trained_on}")
+        return
+    MODEL_PATH.parent.mkdir(exist_ok=True)
+    joblib.dump(model, MODEL_PATH)
+    print(f"{type(model).__name__} trained on {model.trained_on} fights -> {MODEL_PATH}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", default=None)
@@ -53,10 +65,7 @@ def main():
             print(f"{name:22s} {np.mean((preds[name].values >= 0.5) == y):.1%}")
         return
 
-    model = SiteModel().fit(load_fights(), load_fighters())
-    MODEL_PATH.parent.mkdir(exist_ok=True)
-    joblib.dump(model, MODEL_PATH)
-    print(f"{type(model).__name__} trained on {model.trained_on} fights -> {MODEL_PATH}")
+    retrain()
 
 
 if __name__ == "__main__":

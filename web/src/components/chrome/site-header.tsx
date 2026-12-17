@@ -38,7 +38,7 @@ export function SiteHeader() {
               aria-current={active ? (pathname === href ? "page" : "true") : undefined}
               className={cn(
                 "ui-label grow rounded-pill px-2.5 py-2 text-center text-[13px] leading-tight transition-colors desk:px-[15px] desk:text-sm wide:grow-0",
-                active ? "bg-accent text-accent-ink shadow-[0_6px_18px_rgba(255,106,19,.25)]" : "hover:bg-panel2",
+                active ? "bg-accent text-accent-ink shadow-[0_6px_18px_rgba(61,220,151,.22)]" : "hover:bg-panel2",
               )}
             >
               {label}

@@ -22,7 +22,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-14 border-t border-line pt-6 pb-10 text-[13px] leading-relaxed text-ink2">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <Link href="/about" className="font-display text-[20px] leading-none tracking-[.01em] text-ink uppercase hover:text-model">
+        <Link href="/about" className="font-display text-[20px] leading-none tracking-[.01em] text-ink uppercase hover:text-accent">
           {t.footer.madeBy(AUTHOR)}
         </Link>
         <a href={PORTFOLIO} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">

@@ -13,5 +13,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function About() {
-  return <AboutPage numbers={numbers} tested={accuracy.tested} />;
+  return <AboutPage numbers={numbers} accuracy={accuracy} />;
 }

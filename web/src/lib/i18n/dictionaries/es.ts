@@ -13,9 +13,9 @@ export const es: Dictionary = {
       description:
         "Todas las carteleras de UFC desde enero de 2026 con las predicciones del modelo, los favoritos de las apuestas y quién ganó, pelea por pelea.",
     },
-    event: ({ event, date, model, market, fights }) => ({
+    event: ({ event, date, model, fights }) => ({
       title: `Predicciones y resultados de ${event}`,
-      description: `${event}, ${date}. De ${fights} peleas, el modelo acertó ${model} y los favoritos de las apuestas ${market}. Cada predicción, porcentaje y resultado.`,
+      description: `${event}, ${date}. El modelo acertó ${model} de ${fights} peleas. Cada predicción, porcentaje y resultado.`,
     }),
     fight: ({ red, blue, event, date, pick, result }) => ({
       title: `${red} vs ${blue}: predicción y ${result ? "resultado" : "pronóstico"}`,
@@ -31,7 +31,7 @@ export const es: Dictionary = {
     }),
     about: (trainedOn, testedOn) => ({
       title: "Cómo funciona el modelo de predicciones UFC",
-      description: `El modelo de machine learning detrás de MMA Preds, hecho por un estudiante: aprendió de ${trainedOn} peleas de UFC y se probó con ${testedOn} que nunca había visto.`,
+      description: `El modelo de machine learning detrás de Mantis, hecho por un estudiante: aprendió de ${trainedOn} peleas de UFC y se probó con ${testedOn} que nunca había visto.`,
     }),
   },
   nav: { label: "Principal", nextCard: "Próxima", past: "Pasadas", about: "Acerca de" },
@@ -39,13 +39,13 @@ export const es: Dictionary = {
   switchLanguage: "switch to English",
   logo: {
     tagline: "made by @marcobglz",
-    home: "MMA Preds, inicio",
+    home: "Mantis, inicio",
   },
   notice: {
     title: "No es un sitio de apuestas.",
     body: "Son predicciones de un modelo de machine learning hecho por un estudiante, para aprender y comparar. Aquí no hay enlaces ni consejos para apostar.",
   },
-  common: { model: "Modelo", market: "Momios", odds: "Momios", rank: (n) => `#${n}`, champion: "Campeón" },
+  common: { rank: (n) => `#${n}`, champion: "Campeón" },
   kind: { upset: "Sorpresa", flip: "Moneda al aire", noPick: "Sin predicción" },
   hero: {
     kicker: (date) => `Predicciones UFC · Evento estelar · ${date}`,
@@ -92,24 +92,28 @@ export const es: Dictionary = {
     catchweight: "Peso pactado",
   },
   accuracy: {
-    title: "Modelo vs momios",
-    meta: (cards) => `últimas ${cards} carteleras`,
+    title: "Precisión de nuestras predicciones",
+    meta: (fights, year) => `probado en ${fights} peleas desde ${year}`,
     view: "Vista de la gráfica",
     running: "Acumulada",
     perCard: "Por cartelera",
     runningTitle: "Precisión acumulada",
     perCardTitle: "Precisión por cartelera",
     runningNote: (since) => `Línea = porcentaje de aciertos acumulado desde el ${since}.`,
-    perCardNote: (won, total) =>
-      `Barras = % de aciertos por cartelera. W naranja = el modelo les ganó a los momios esa noche (${won} de ${total}), L azul = ganaron los momios, gris = empate.`,
+    perCardNote: "Barras = porcentaje de aciertos en cada cartelera.",
+    guessNote: "Línea punteada = 50%, lo que se acertaría adivinando.",
     cardColumn: "Cartelera",
-    upsets: "Sorpresas acertadas",
-    cardsWon: "Carteleras ganadas",
-    bySeason: "Por temporada",
-    season: "Temporada",
+    recent: (cards) => `Últimas ${cards} carteleras`,
+    since: (year) => `Desde ${year}`,
+    bySure: "Según la seguridad del modelo",
+    chance: "Prob.",
+    right: "Acertó",
+    fights: "Peleas",
+    sureNote: "Prob. = la probabilidad que el modelo le dio a su elección. Acertó = cada cuánto ganó esa elección.",
+    season: (year) => `Temporada ${year}`,
     backtestTitle: "Simulación.",
     backtestNote:
-      "Las carteleras con esta etiqueta se calificaron después de las peleas, con un modelo que solo aprendió de peleas hasta 2022. Las que se predigan aquí antes de que ocurran aparecerán sin ella.",
+      "Las carteleras con esta etiqueta se calificaron después de las peleas, cada una con un modelo que solo aprendió de las peleas anteriores. Las que se predigan aquí antes de que ocurran aparecerán sin ella.",
     seeCards: "Ver todas las carteleras pasadas",
   },
   questions: {
@@ -142,18 +146,12 @@ export const es: Dictionary = {
     month: (cards) => `${cards} ${cards === 1 ? "cartelera" : "carteleras"}`,
     fights: (n) => `${n} peleas`,
     backtest: "simulación",
-    logLoss: "Log loss",
-    lowerIsBetter: "menos es mejor",
-    verdict: {
-      model: "Los porcentajes del modelo estuvieron más cerca",
-      market: "Los porcentajes de los momios estuvieron más cerca",
-      even: "Igual de cerca",
-    },
     back: "Todas las carteleras",
     scored: (scored, onCard) =>
       scored === onCard
         ? `El marcador cuenta las ${onCard} peleas.`
         : `El marcador cuenta ${scored} de las ${onCard} peleas: las que tuvieron ganador, predicción y momios.`,
+    favorites: (right, scored) => `Los favoritos de las apuestas ganaron ${right} de esas ${scored}.`,
     winner: "Ganó",
     draw: "Empate",
     noContest: "Sin resultado",
@@ -182,7 +180,7 @@ export const es: Dictionary = {
     right: "aciertos",
     picks: "peleas con predicción",
     average: "elección promedio",
-    against: "contra los momios",
+    close: "cerca de 50/50",
     over: (name) => `sobre ${name}`,
     noPick: (red, blue) => `${red} vs ${blue}, sin predicción`,
     seeAll: (fights) => `Ver las ${fights} peleas`,
@@ -268,7 +266,7 @@ export const es: Dictionary = {
     why: "Empezó como un proyecto para mi clase de ciencia de datos en DigiPen, con una pregunta: ¿qué tan predecible es el MMA? Junté todas las peleas de la UFC desde el primer evento en 1993, entrené un modelo con miles de ellas y puse aquí sus elecciones junto a lo que dicen los momios.",
     weekly: "Cada semana el sitio lee los resultados nuevos, revisa cómo le fue en la última cartelera y predice la siguiente. El fin de semana de las peleas, las elecciones se actualizan una última vez antes de la primera pelea, y después ya no cambian.",
     honest: (fights, model, market) =>
-      `El modelo nunca ve los momios, así que sus elecciones son propias. Los favoritos de las apuestas siguen adelante: en ${fights} peleas que el modelo no había visto, acertó el ${model} y los favoritos ganaron el ${market}. Las carteleras marcadas como "simulación" se calificaron después de las peleas, con un modelo que solo conocía peleas hasta 2022. Desde enero de 2027, las predicciones se publican antes de las peleas.`,
+      `El modelo nunca ve los momios, así que sus elecciones son propias. Los favoritos de las apuestas siguen adelante: en ${fights} peleas que el modelo no había visto, acertó el ${model} y los favoritos ganaron el ${market}. Las carteleras marcadas como "simulación" se calificaron después de las peleas, cada una con un modelo que solo conocía las peleas anteriores. Desde enero de 2027, las predicciones se publican antes de las peleas.`,
     luck: (favoritesLost) =>
       `Además, las MMA son muy impredecibles y la suerte influye mucho. Un golpe, un corte o una decisión cerrada de los jueces puede cambiar una pelea, y ninguna estadística lo puede ver venir. En esas mismas peleas, hasta los favoritos de las apuestas perdieron el ${favoritesLost} de las veces, así que el modelo también va a fallar muchas.`,
     portfolio: "Mi portafolio",
@@ -300,6 +298,24 @@ export const es: Dictionary = {
         body: "Un segundo modelo mira cómo suelen ganar y perder los dos, y reparte la probabilidad de cada uno entre nocaut, sumisión y decisión. Nadie tiene 0% ni más de 90%.",
       },
     ],
+    versus: {
+      title: "Nuestras predicciones y los momios",
+      meta: (fights, year) => `${fights} peleas desde ${year}`,
+      byYear: "Cada cuánto acertó cada uno",
+      year: "Año",
+      ours: "Nuestras predicciones",
+      favorites: "Favoritos de las apuestas",
+      fights: "Peleas",
+      all: "Total",
+      yearNote:
+        "Los dos se califican con las mismas peleas. El favorito de las apuestas es el peleador al que los momios le dan más probabilidad.",
+      split: "Cuando coincidimos y cuando no",
+      same: "También elegimos al favorito",
+      sameNote: (right, fights) => `Nuestra elección ganó ${right} de ${fights} peleas.`,
+      different: "Elegimos al otro peleador",
+      differentNote: (right, fights, odds) =>
+        `Nuestra elección ganó ${right} de ${fights} peleas. Los momios les daban a esos peleadores un ${odds} de probabilidad en promedio.`,
+    },
   },
   notFound: {
     title: "Página no encontrada",

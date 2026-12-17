@@ -1,13 +1,15 @@
 "use client";
 
+import { VersusOdds } from "@/components/about/versus-odds";
 import { useLocale } from "@/components/providers/locale-provider";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Accuracy, Numbers } from "@/lib/data";
 import { thousands } from "@/lib/format";
 import { GITHUB, PORTFOLIO } from "@/lib/site";
 
-export function AboutPage({ numbers, tested }: { numbers: Numbers; tested: Accuracy["tested"] }) {
+export function AboutPage({ numbers, accuracy }: { numbers: Numbers; accuracy: Pick<Accuracy, "tested" | "seasons" | "versus"> }) {
   const { t } = useLocale();
+  const { tested } = accuracy;
   const pct = (value: number) => `${value.toFixed(1)}%`;
 
   const rows = [
@@ -22,7 +24,7 @@ export function AboutPage({ numbers, tested }: { numbers: Numbers; tested: Accur
       <div className="grid gap-8 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desk:gap-12">
         <div>
           <h1 className="font-display text-[clamp(44px,9vw,84px)] leading-[.95] uppercase">{t.about.title}</h1>
-          <p className="mt-3 text-lg font-semibold text-model">{t.about.subtitle}</p>
+          <p className="mt-3 text-lg font-semibold text-accent">{t.about.subtitle}</p>
           <div className="mt-5 max-w-[62ch] space-y-4 text-base leading-relaxed">
             <p>{t.about.why}</p>
             <p>{t.about.weekly}</p>
@@ -42,7 +44,7 @@ export function AboutPage({ numbers, tested }: { numbers: Numbers; tested: Accur
               href={GITHUB}
               target="_blank"
               rel="noreferrer"
-              className="ui-label inline-flex h-11 items-center rounded-pill border border-line bg-panel2 px-5 text-sm hover:text-model"
+              className="ui-label inline-flex h-11 items-center rounded-pill border border-line bg-panel2 px-5 text-sm hover:text-accent"
             >
               {t.about.github}
             </a>
@@ -88,6 +90,8 @@ export function AboutPage({ numbers, tested }: { numbers: Numbers; tested: Accur
           ))}
         </ol>
       </section>
+
+      <VersusOdds {...accuracy} />
     </main>
   );
 }

@@ -1,7 +1,7 @@
 import { nextCard } from "@/lib/data";
 import { previewImage, previewSize } from "@/lib/preview-image";
 
-export const alt = "UFC predictions and picks from MMA Preds";
+export const alt = "UFC predictions and picks from Mantis";
 export const size = previewSize;
 export const contentType = "image/png";
 

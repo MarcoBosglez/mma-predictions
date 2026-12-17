@@ -1,6 +1,6 @@
 # Website (Next.js on Vercel)
 
-The MMA Preds site: this week's card with our pick for every fight, how accurate the model and the betting odds have been, every 2026 card with its picks and results, and a page for each of those fights. English and Spanish.
+The Mantis site: this week's card with our pick for every fight, how accurate our picks have been, every 2026 card with its picks and results, and a page for each of those fights. English and Spanish.
 
 The job in `pipeline/` writes `data/` and pushes it, every Monday and on fight weekends; every push makes Vercel rebuild the site.
 
@@ -17,7 +17,7 @@ To deploy, import the repo on Vercel and set **Root Directory** to `web`.
 
 ## Showing up on Google
 
-Every page has its own title, description and link preview, and `/sitemap.xml` lists them all in both languages. New cards add themselves. The home page is always "UFC Predictions | MMA Preds", and the text under it is the next card with our picks for its two biggest fights. After the first deploy:
+Every page has its own title, description and link preview, and `/sitemap.xml` lists them all in both languages. New cards add themselves. The home page is always "UFC Predictions | Mantis", and the text under it is the next card with our picks for its two biggest fights. After the first deploy:
 
 1. With a custom domain, add `NEXT_PUBLIC_SITE_URL` (like `https://mydomain.com`) in Vercel → Settings → Environment Variables. Without one, the Vercel address is used.
 2. Add the site in [Google Search Console](https://search.google.com/search-console) with "URL prefix", pick the "HTML tag" option, and save the code inside `content="..."` as `GOOGLE_SITE_VERIFICATION` in Vercel.
@@ -39,12 +39,12 @@ src/
     /past             2026 cards by month
     /past/[id]        one card: each fight's picks and result (id = "ufc-335-oliveira-vs-lopes-2026")
     /fights/[id]      one fight: chances, how it could end, both fighters' stats (id = "yair-rodriguez-vs-steve-garcia-2027-01-16")
-    /about            who made it, the numbers, how it works
+    /about            who made it, the numbers, how it works, our picks next to the odds
     /es/...           the same pages in Spanish
     sitemap.ts, robots.ts, opengraph-image.tsx   for Google and link previews
   proxy.ts          the /es addresses
   components/
-    chrome/         header, logo placeholder, notice, footer
+    chrome/         header, logo, notice, footer
     home/           the home page sections
     past/           the past cards list and event page
     fight/          a fight's page, and what it shares with the cards: fighter-panel (photo and color),
@@ -62,7 +62,7 @@ src/
     i18n/           EN/ES dictionaries, and server.ts, which picks the language
 ```
 
-- **Colors:** orange is our pick, green is the winner, blue is the betting odds. A fighter's panel is orange while they're our pick; after the fight the winner's turns green and the loser's photo gray. Every color comes with a word or a ✓/✗ too, for color-blind visitors.
+- **Colors:** green is the site itself (menu, buttons, links, background) and the winner of a fight, orange is our pick and how it did, blue is the betting odds and the "Not a betting site" notice. The main event and co-main tags are cream, so the winner stays the brightest green on a card. A fighter's panel is orange while they're our pick; after the fight the winner's turns green and the loser's photo gray. Every color comes with a word or a ✓/✗ too, for color-blind visitors.
 - **After a card:** the home page keeps it until Monday, with its winners, and then moves on to the next one.
 - **Text:** every visible string is in `src/lib/i18n/dictionaries/`. Add it to `types.ts`, `en.ts` and `es.ts`.
 - **Language:** Spanish in Spanish-speaking countries and English elsewhere, from Vercel's IP country header. The toggle is saved in a cookie and wins. On localhost there's no country, so it starts in English. `/es` addresses are always in Spanish, so Google can find that version too.
@@ -72,8 +72,8 @@ src/
 - **Editor's notes:** to comment on a fight, add it to `src/data/notes.ts`; the steps are at the top of that file. A button next to our pick's name opens it in a chat bubble. Notes go online when you commit and push; the weekly job doesn't touch them.
 - **Debuts** have a pick too, from the fighter's fights outside the UFC. The card says so, because those picks miss more often.
 - **Photos and flags** load straight from ufc.com by URL; nothing is stored here. If a photo fails, a silhouette shows.
-- **Backtest:** past cards marked "backtest" were scored after the fact by a model trained only on fights through 2022. Cards predicted before the event have no mark.
+- **Backtest:** past cards marked "backtest" were scored after the fact, each one by a model trained only on the fights before it. Cards predicted before the event have no mark.
 - **Score:** a fight counts when it has a winner, a pick and betting odds. The event page still shows the others, and says why they don't count.
-- **How far back:** `PAST_CARDS_FROM` in `src/lib/data/index.ts`. Cards from 2023 on are in the data and count in "By season".
-- **The model never uses the betting odds.** They're only there to compare and keep score, so they get one small line on each fight. In the code they're called `market`.
+- **How far back:** `PAST_CARDS_FROM` in `src/lib/data/index.ts`. Cards from 2023 on are in the data and count in the accuracy section: the total, the seasons and "By how sure the model was".
+- **The model never uses the betting odds.** They're only there to compare: one small line on each fight, one sentence on each past card, the home page's questions and a section on the About page (`versus-odds.tsx`). The home page's chart and the list of past cards only show our own picks. In the code they're called `market`.
 - **Betting odds %** is the implied probability with the margin removed, always shown as a percent.

@@ -25,14 +25,14 @@ export function FightHero({
 
   return (
     <section aria-labelledby="fight" className="@container mt-[34px]">
-      <p className="kicker text-center text-model">{kicker}</p>
+      <p className="kicker text-center text-accent">{kicker}</p>
       <h1
         id="fight"
         className="mt-3 text-center font-display leading-[.95] tracking-[.005em] text-balance uppercase"
         // Sized by name length, so both names stay on one line.
         style={{ fontSize: `clamp(28px, ${174 / (names.red.length + names.blue.length)}cqw, 92px)` }}
       >
-        {names.red} <span className="align-[.5em] text-[.42em] text-accent">{t.hero.versus}</span> {names.blue}
+        {names.red} <span className="align-[.5em] text-[.42em] text-model">{t.hero.versus}</span> {names.blue}
       </h1>
 
       {/* Phones: the two fighters share the first row and the pick goes under them. */}

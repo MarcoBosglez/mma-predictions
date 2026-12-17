@@ -4,7 +4,8 @@
 
 web/data/results.json has one entry per event, keyed by its ufcstats id:
   live: true   predictions published before the event (web/data/cards/), scored by the weekly job
-  live: false  backtest: a model trained on fights up to 2022, run on events from 2023 on
+  live: false  backtest: events from 2023 on, each one predicted by a model that only learned from the fights before
+               it. That's what the weekly job does since December 2026: it trains again before every card
 Each event has its whole card. Only fights with a winner, the model's number and the market's
 number count toward the score: the site shows the rest without a right or wrong.
 pipeline/details.py keeps what each fight's own page shows.
@@ -28,7 +29,7 @@ from pipeline.odds_history import load_odds
 DATA_DIR = Path(__file__).resolve().parents[1] / "web" / "data"
 RESULTS_PATH = DATA_DIR / "results.json"
 CARDS_DIR = DATA_DIR / "cards"
-LAST_TRAINING_YEAR = 2022
+FIRST_BACKTEST_YEAR = 2023
 
 
 def fights_and_odds(kaggle):
@@ -107,11 +108,10 @@ def save_results(events):
 
 def backtest():
     every_fight, fighters = load_fights(), load_fighters()
-    model = SiteModel().fit(every_fight[every_fight["date"].dt.year <= LAST_TRAINING_YEAR], fighters)
     fights = fights_and_odds(load_history())
-    fights = fights[fights["date"].dt.year > LAST_TRAINING_YEAR]
+    fights = fights[fights["date"].dt.year >= FIRST_BACKTEST_YEAR]
 
-    predictions = model.predict(every_fight, fighters, fights["fight_id"])
+    predictions = SiteModel.predict_past(every_fight, fighters, fights["fight_id"])
     model_red = predictions["p_red"]
     chances = {i: (model_red.get(i, np.nan), market) for i, market in zip(fights["fight_id"], fights["market_p_red"])}
     debuts = {f["fight_id"]: [f[name] for name, corner in (("red", "R_"), ("blue", "B_"))

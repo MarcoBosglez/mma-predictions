@@ -4,6 +4,7 @@
     python -m pipeline.predict_upcoming --fight-night     the same, but only from the day before a card to the day after
 
 1. Adds events finished since the last run to data/history/ and scores the predictions made for them.
+   Then the model is trained again with them (not with --fight-night, so it stays the same during a card's week).
 2. Reads the next card on ufcstats.com, and the pages of fighters it hasn't read for this card yet.
 3. Reads photos, flags, rankings and odds on ufc.com.
 4. Predicts every fight from stats alone (the odds are only shown next to the pick) and writes predictions.json, plus a
@@ -17,14 +18,13 @@ import json
 import os
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
 
 import joblib
 import pandas as pd
 
 from mma.features import NEEDED_COLUMNS
 from mma.history import FIGHT_COLUMNS, load_fighters, load_fights, pre_fight_stats
-from mma.site_model import get_ready
+from mma.site_model import card_predicted, get_ready
 from pipeline import scrape_ufc as ufc
 from pipeline import scrape_ufcstats as ufcstats
 from pipeline.details import none_if_nan, ufc_numbers, win_methods
@@ -32,10 +32,9 @@ from pipeline.fetch_odds import fetch_upcoming_odds
 from pipeline.last_fights import last_fights, rank_lookup
 from pipeline.odds_history import update_past_cards
 from pipeline.results import CARDS_DIR, DATA_DIR, score_live_cards
+from pipeline.train import MODEL_PATH, retrain
 from pipeline.update_history import update, upsert_fighters
 
-ROOT = Path(__file__).resolve().parents[1]
-MODEL_PATH = ROOT / "models" / "fight_models.joblib"
 OUT_PATH = DATA_DIR / "predictions.json"
 NUMBERS_PATH = DATA_DIR / "numbers.json"
 NO_CARD = 3     # exit code of --fight-night when there's no card, so weekly.cmd doesn't publish anything
@@ -205,6 +204,8 @@ def main(fight_night=False):
         show_winners = True     # it's still fight night, but ufcstats already has the results
     update_past_cards()
     score_live_cards()
+    if not fight_night:
+        retrain()
     save_numbers()
     if show_winners:
         print("The card that just ended stays on the site until Monday, with its winners.")
@@ -250,6 +251,7 @@ def main(fight_night=False):
         c["photo_large"] = main_event_photo(c["fighter_id"], match and match[corner == "blue"], earlier)
     data = {"event_id": event["event_id"], "event": event["event"], "date": f"{event['date']:%Y-%m-%d}",
             "location": event["location"], "fights": fights}
+    card_predicted(data)
 
     changed = write_if_changed(OUT_PATH, data)
     write_if_changed(CARDS_DIR / f"{data['date']}-{event['event_id']}.json", data)

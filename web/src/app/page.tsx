@@ -30,7 +30,7 @@ export default async function Home() {
   const locale = await getLocale();
   return (
     <main>
-      <JsonLd data={{ "@type": "WebSite", name: SITE_NAME, alternateName: "MMA Predictions", url: `${SITE_URL}/` }} />
+      <JsonLd data={{ "@type": "WebSite", name: SITE_NAME, alternateName: ["Mantis MMA", "MMA Predictions"], url: `${SITE_URL}/` }} />
       {/* The date Google can show next to the result. */}
       <JsonLd
         data={{

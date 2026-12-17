@@ -24,7 +24,9 @@ import type {
   PastEventRow,
   PastFighter,
   Season,
+  Band,
   Tape,
+  VersusOdds,
   WeightClass,
 } from "./types";
 
@@ -217,7 +219,7 @@ type RawPastBout = Omit<PastBout, "slug" | "position" | "red" | "blue" | "weight
   marketRed: number | null;
 };
 
-type RawPastEvent = Pick<PastEvent, "date" | "live" | "logLossModel" | "logLossMarket"> & {
+type RawPastEvent = Pick<PastEvent, "date" | "live"> & {
   eventId: string;
   event: string;
   bouts: RawPastBout[];
@@ -387,25 +389,41 @@ export const fightPages = [
 function total(cards: AccuracyPoint[]) {
   const sum = (key: "model" | "market" | "fights") => cards.reduce((all, c) => all + c[key], 0);
   const n = sum("fights");
-  return { n, modelPct: (sum("model") / n) * 100, marketPct: (sum("market") / n) * 100 };
+  return { n, right: sum("model"), modelPct: (sum("model") / n) * 100, marketPct: (sum("market") / n) * 100 };
 }
 
-const toSeason = (year: string): Season => ({
-  year,
-  ...total(events.filter((e) => e.date.startsWith(year)).map(toPoint)),
-});
+function toSeason(year: string): Season {
+  const { n, modelPct, marketPct } = total(events.filter((e) => e.date.startsWith(year)).map(toPoint));
+  return { year, n, modelPct, marketPct };
+}
 
-const charted = events.slice(-CHART_CARDS);
-// Scored fights where the model picked against the market.
-const upsets = charted
-  .flatMap((e) => e.bouts.map(readPastBout))
-  .filter((b) => b.scored && b.model?.side !== b.market?.side);
+// Whole percents, like the ones on the site. Nobody gets more than 90%.
+const BANDS = [[50, 59], [60, 69], [70, 79], [80, 90]];
+const scored = events.flatMap((e) => e.bouts.map(readPastBout)).filter((b) => b.scored);
+
+function toBand([from, to]: number[]): Band {
+  const picks = scored.filter(({ model }) => model && model.pct >= from && model.pct <= to);
+  return { from, to, right: picks.filter((b) => b.model?.side === b.winner).length, fights: picks.length };
+}
+
+// How our picks do when the betting favorite is the same fighter, and when it isn't.
+function versusOdds(): VersusOdds {
+  const won = (picks: typeof scored) => picks.filter((b) => b.model?.side === b.winner).length;
+  const same = scored.filter((b) => b.model?.side === b.market?.side);
+  const different = scored.filter((b) => b.model?.side !== b.market?.side);
+  const odds = different.reduce((sum, { model, market }) => sum + (model && market ? market[model.side] : 0), 0);
+  return {
+    same: { right: won(same), fights: same.length },
+    different: { right: won(different), fights: different.length, odds: odds / different.length },
+  };
+}
 
 export const accuracy: Accuracy = {
-  cards: charted.map(toPoint),
-  upsetPicks: { hit: upsets.filter((b) => b.model?.side === b.winner).length, total: upsets.length },
+  cards: events.slice(-CHART_CARDS).map(toPoint),
   seasons: [...new Set(events.map((e) => e.date.slice(0, 4)))].map(toSeason),
+  bands: BANDS.map(toBand),
   tested: total(events.map(toPoint)),
+  versus: versusOdds(),
   backtest: events.some((e) => !e.live),
 };
 

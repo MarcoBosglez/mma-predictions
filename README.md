@@ -2,7 +2,7 @@
 
 Comparing machine learning models to betting odds in UFC fight prediction.
 
-This started as my graduate mini-project for CS-545 Data Science at DigiPen Institute of Technology (Fall 2026), presented in a 20–25 minute talk. It grew into a website that predicts every upcoming UFC card automatically.
+This started as my graduate mini-project for CS-545 Data Science at DigiPen Institute of Technology (Fall 2026), presented in a 20–25 minute talk. It grew into **Mantis**, a website that predicts every upcoming UFC card automatically.
 
 The two live side by side here: the class project stays as I presented it, and the website uses a newer model of my own.
 
@@ -40,22 +40,22 @@ The conclusion holds: stats + odds and the favorite are tied. The stats-only mod
 
 ### The website's model
 
-The site's picks come from a newer logistic regression that never sees the odds, so its opinion is its own. The odds are only shown next to the pick, to compare and keep score. A second one splits each fighter's chance into KO, submission and decision.
+The site's picks come from a newer logistic regression that never sees the odds, so its opinion is its own. The odds are only there to compare: next to each pick, on past cards and on the About page. A second one splits each fighter's chance into KO, submission and decision.
 
 | Predictor (same 1,444 fights) | Accuracy |
 |---|---|
 | Betting favorite | 69.7% |
-| **The website's model**, stats only | **66.9%** |
+| **The website's model**, stats only | **67.1%** |
 | The class project's logistic regression, stats only | 63.6% |
 
 Leaving the odds out costs about 3 points. With them in, the model mostly repeats the favorite. The stats it uses are the part I keep private.
 
-The site also picks UFC debuts, which the table leaves out. There the model only has the fighter's fights outside the UFC, so it's right less often:
+The site also picks UFC debuts, which the table leaves out. There the model only has the fighter's fights outside the UFC, so it's right less often. Here the model is trained again before every card with all the fights up to then, as the weekly job does:
 
 | On the site, 2023–December 2026 | Fights | The website's model | Betting favorite |
 |---|---|---|---|
-| Every fight with a pick | 1,824 | **66.0%** | 69.7% |
-| Only UFC debuts | 352 | 63.9% | 69.9% |
+| Every fight with a pick | 1,824 | **66.9%** | 69.7% |
+| Only UFC debuts | 352 | 64.2% | 69.9% |
 
 ## What's in the repo
 
@@ -136,9 +136,10 @@ flowchart LR
     add["1. Add new results"]
     history[("Fight history<br>9,000+ fights")]
     score["2. Score the last card"]
-    read["3. Read the next card"]
-    predict["4. Predict every fight"]
-    files["5. Write web/data/"]
+    train["3. Train the model again<br>(Mondays)"]
+    read["4. Read the next card"]
+    predict["5. Predict every fight"]
+    files["6. Write web/data/"]
   end
 
   subgraph online["Online"]
@@ -147,10 +148,9 @@ flowchart LR
     visitor(["Visitor<br>English or Spanish"])
   end
 
-  subgraph retrain["Only when I retrain"]
+  subgraph redo["Only when I change the model"]
     kaggle["<b>Kaggle dataset</b><br>past odds"]
-    train["Train the model"]
-    compare["Score past cards"]
+    compare["Score past cards again"]
   end
 
   stats -->|past events| add --> history
@@ -161,10 +161,10 @@ flowchart LR
   canon --> predict
   wiki --> predict
   history -->|earlier fights only| predict --> files
-  files -->|6. auto-push| github -->|rebuild| vercel --> visitor
+  files -->|7. auto-push| github -->|rebuild| vercel --> visitor
   history --> train -->|trained model| predict
   canon --> train
-  train --> compare --> files
+  history --> compare --> files
   kaggle --> compare
 
   classDef source fill:#cfe3fb,stroke:#1c5fb5,color:#121a2c
@@ -178,6 +178,7 @@ flowchart LR
 Blue is a website or dataset it reads, green is saved data, orange is the model. Everything in "My PC" is one script, `pipeline/weekly.cmd`.
 
 - **When it runs:** Mondays at 9am for the next card. On fight weekends also Friday at 6pm and Saturday at 9am, to update the picks with fight-week news, and Sunday at 9am for the results. Without a card that weekend those runs stop right away. Picks never change once the first fight has started.
+- **Training:** on Mondays the model learns from the new results before it predicts. Past cards are scored the same way: each one by a model that only learned from the fights before it.
 - **Only new data is read.** Fights, events and odds already saved are never opened again. Fighters on the next card are read once per card, so if the card is the same as last week only the event lists and odds are checked.
 - **No duplicates:** everything is saved by its ufcstats id. If nothing changed, no file is touched and nothing is pushed.
 - **It needs a PC:** ufcstats.com checks for a real browser, so an Edge or Chrome window opens for a few minutes. Closing it stops that run; the next one catches up.
@@ -217,7 +218,7 @@ Register-ScheduledTask "MMA Preds fight night" -Action $action -Trigger $weekend
 - [ ] **Odds API key:** get one and put it in `.env`, to average many bookmakers instead of using ufc.com's odds.
 - [x] **Publish automatically:** commit and push `web/data/` after each run.
 - [x] **Score past cards:** compare `web/data/cards/` with the results.
-- [ ] **Retrain** every few months as new fights are added.
+- [x] **Retrain** every Monday, with the new results.
 
 ### Website
 - [x] Create the Next.js app in `web/`.
@@ -243,7 +244,7 @@ What I tried and what worked is in the private version.
 
 ## Disclaimer
 
-For entertainment and educational purposes only. **This is not betting advice.** This project is not affiliated with the UFC. The site's model picked about 66% of past fights right, less than the betting favorite, and accuracy doesn't mean a bet would make money: the bookmakers' cut is built into the odds, and this model was never tested for profit.
+For entertainment and educational purposes only. **This is not betting advice.** This project is not affiliated with the UFC. The site's model picked about 67% of past fights right, less than the betting favorite, and accuracy doesn't mean a bet would make money: the bookmakers' cut is built into the odds, and this model was never tested for profit.
 
 ## Credits
 

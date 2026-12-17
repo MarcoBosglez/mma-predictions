@@ -51,7 +51,7 @@ export function FightCard({
         <div className="order-last col-span-2 flex flex-col justify-center px-4 py-4 tablet:order-none tablet:col-span-1 desk:px-8">
           <PickSummary bout={bout} past={past}>
             {bout.position && (
-              <span className="inline-flex h-7 items-center rounded-pill bg-accent px-3 font-ui text-xs font-bold tracking-[.08em] whitespace-nowrap text-accent-ink uppercase">
+              <span className="inline-flex h-7 items-center rounded-pill bg-ink px-3 font-ui text-xs font-bold tracking-[.08em] whitespace-nowrap text-bg uppercase">
                 {bout.position === "main-event" ? t.card.mainEvent : t.card.coMain}
               </span>
             )}

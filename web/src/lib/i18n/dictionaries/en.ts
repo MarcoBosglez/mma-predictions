@@ -11,9 +11,9 @@ export const en: Dictionary = {
       description:
         "Every UFC card since January 2026 with the model's picks, the betting favorites and who won, fight by fight. See how accurate the predictions were.",
     },
-    event: ({ event, date, model, market, fights }) => ({
+    event: ({ event, date, model, fights }) => ({
       title: `${event} Predictions & Results`,
-      description: `${event}, ${date}. Out of ${fights} fights, the model got ${model} right and the betting favorites ${market}. Every pick, percentage and result.`,
+      description: `${event}, ${date}. The model got ${model} of ${fights} fights right. Every pick, percentage and result.`,
     }),
     fight: ({ red, blue, event, date, pick, result }) => ({
       title: `${red} vs ${blue} Prediction & ${result ? "Result" : "Pick"}`,
@@ -29,18 +29,18 @@ export const en: Dictionary = {
     }),
     about: (trainedOn, testedOn) => ({
       title: "How the UFC Prediction Model Works",
-      description: `The machine learning model behind MMA Preds, made by a student: trained on ${trainedOn} UFC fights and tested on ${testedOn} it had never seen. How it picks and how often it's right.`,
+      description: `The machine learning model behind Mantis, made by a student: trained on ${trainedOn} UFC fights and tested on ${testedOn} it had never seen. How it picks and how often it's right.`,
     }),
   },
   nav: { label: "Main", nextCard: "Next card", past: "Past cards", about: "About" },
   backToTop: "Back to top",
   switchLanguage: "cambiar a español",
-  logo: { tagline: "made by @marcobglz", home: "MMA Preds, home" },
+  logo: { tagline: "made by @marcobglz", home: "Mantis, home" },
   notice: {
     title: "Not a betting site.",
     body: "These are predictions from a student's machine-learning model, shared to learn and compare. There are no betting links or tips here.",
   },
-  common: { model: "Model", market: "Betting odds", odds: "Odds", rank: (n) => `#${n}`, champion: "Champion" },
+  common: { rank: (n) => `#${n}`, champion: "Champion" },
   kind: { upset: "Upset pick", flip: "Coin flip", noPick: "No pick" },
   hero: {
     kicker: (date) => `UFC predictions · Main event · ${date}`,
@@ -87,24 +87,28 @@ export const en: Dictionary = {
     catchweight: "Catchweight",
   },
   accuracy: {
-    title: "Model vs the betting odds",
-    meta: (cards) => `last ${cards} cards`,
+    title: "How accurate our picks are",
+    meta: (fights, year) => `tested on ${fights} fights since ${year}`,
     view: "Chart view",
     running: "Running",
     perCard: "Per card",
     runningTitle: "Running accuracy",
     perCardTitle: "Accuracy per card",
     runningNote: (since) => `Line = share of fights called right, accumulated since ${since}.`,
-    perCardNote: (won, total) =>
-      `Bars = % called right on each card. Orange W = the model beat the betting odds that night (${won} of ${total}), blue L = the odds won, gray = tie.`,
+    perCardNote: "Bars = share of fights called right on each card.",
+    guessNote: "Dashed line = 50%, what guessing would get.",
     cardColumn: "Card",
-    upsets: "Upset picks hit",
-    cardsWon: "Cards won",
-    bySeason: "By season",
-    season: "Season",
+    recent: (cards) => `Last ${cards} cards`,
+    since: (year) => `Since ${year}`,
+    bySure: "By how sure the model was",
+    chance: "Chance",
+    right: "Right",
+    fights: "Fights",
+    sureNote: "Chance = what the model gave its pick. Right = how often those picks won.",
+    season: (year) => `${year} season`,
     backtestTitle: "Backtest.",
     backtestNote:
-      "Cards with this label were scored after the fact, using a model that only learned from fights through 2022. Cards predicted here before they happen will show up without it.",
+      "Cards with this label were scored after the fact, each one by a model that only learned from the fights before it. Cards predicted here before they happen will show up without it.",
     seeCards: "See every past card",
   },
   questions: {
@@ -137,14 +141,12 @@ export const en: Dictionary = {
     month: (cards) => `${cards} ${cards === 1 ? "card" : "cards"}`,
     fights: (n) => `${n} fights`,
     backtest: "backtest",
-    logLoss: "Log loss",
-    lowerIsBetter: "lower is better",
-    verdict: { model: "The model's percentages were closer", market: "The betting odds' percentages were closer", even: "Equally close" },
     back: "All past cards",
     scored: (scored, onCard) =>
       scored === onCard
         ? `The score counts all ${onCard} fights.`
         : `The score counts ${scored} of the ${onCard} fights: the ones with a winner, a pick and betting odds.`,
+    favorites: (right, scored) => `The betting favorites won ${right} of those ${scored}.`,
     winner: "Winner",
     draw: "Draw",
     noContest: "No contest",
@@ -173,7 +175,7 @@ export const en: Dictionary = {
     right: "picks right",
     picks: "fights picked",
     average: "average pick",
-    against: "against the odds",
+    close: "close to 50/50",
     over: (name) => `over ${name}`,
     noPick: (red, blue) => `${red} vs ${blue}, no pick`,
     seeAll: (fights) => `See all ${fights} fights`,
@@ -259,7 +261,7 @@ export const en: Dictionary = {
     why: "It started as a project for my data science class at DigiPen, with one question: how predictable is MMA, really? I collected every UFC fight since the first event in 1993, trained a model on thousands of them, and put its picks here next to what the betting odds say.",
     weekly: "Every week the site reads the new results, checks how the last card went and predicts the next one. On fight weekend the picks get one last update before the first fight, and never change after that.",
     honest: (fights, model, market) =>
-      `The model never looks at the odds, so its picks are its own. The betting favorites are still ahead: on ${fights} fights the model hadn't seen, it got ${model} right and the favorites won ${market}. Cards marked "backtest" were scored after the fact, by a model that only knew fights through 2022. From January 2027 on, the picks go up before the fights.`,
+      `The model never looks at the odds, so its picks are its own. The betting favorites are still ahead: on ${fights} fights the model hadn't seen, it got ${model} right and the favorites won ${market}. Cards marked "backtest" were scored after the fact, each one by a model that only knew the fights before it. From January 2027 on, the picks go up before the fights.`,
     luck: (favoritesLost) =>
       `MMA is also very unpredictable, and luck plays a big part. One punch, a cut or a close decision from the judges can change a fight, and no stat can see that coming. On those same fights, even the betting favorites lost ${favoritesLost} of the time, so expect the model to get a lot of fights wrong.`,
     portfolio: "My portfolio",
@@ -291,6 +293,23 @@ export const en: Dictionary = {
         body: "A second model looks at how both fighters usually win and lose, and splits each one's chance into knockout, submission and decision. Nobody gets 0% or more than 90%.",
       },
     ],
+    versus: {
+      title: "Our picks and the betting odds",
+      meta: (fights, year) => `${fights} fights since ${year}`,
+      byYear: "How often each one was right",
+      year: "Year",
+      ours: "Our picks",
+      favorites: "Betting favorites",
+      fights: "Fights",
+      all: "All",
+      yearNote: "Both are scored on the same fights. The betting favorite is the fighter the odds give the better chance.",
+      split: "When we agree and when we don't",
+      same: "We picked the favorite too",
+      sameNote: (right, fights) => `Our pick won ${right} of ${fights} fights.`,
+      different: "We picked the other fighter",
+      differentNote: (right, fights, odds) =>
+        `Our pick won ${right} of ${fights} fights. The odds gave those fighters a ${odds} chance on average.`,
+    },
   },
   notFound: {
     title: "Page not found",

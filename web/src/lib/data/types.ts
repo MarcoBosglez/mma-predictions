@@ -122,8 +122,6 @@ export type PastEvent = {
   title: string; // "Oliveira vs. Lopes"
   date: string;
   live: boolean; // true: predictions published before the event. false: backtest.
-  logLossModel: number;
-  logLossMarket: number;
   bouts: PastBout[]; // main event first
 };
 
@@ -184,11 +182,21 @@ export type Season = {
   n: number;
 };
 
+// Picks with a chance from `from`% to `to`%, and how many of them won.
+export type Band = { from: number; to: number; right: number; fights: number };
+
+// Our picks next to the betting favorites. `odds` is the chance the odds gave our picks, on average.
+export type VersusOdds = {
+  same: { right: number; fights: number };
+  different: { right: number; fights: number; odds: number };
+};
+
 export type Accuracy = {
-  upsetPicks: { hit: number; total: number };
   cards: AccuracyPoint[]; // oldest first
   seasons: Season[];
-  tested: { modelPct: number; marketPct: number; n: number }; // every season together
+  bands: Band[]; // every season together, the closest picks first
+  tested: { right: number; n: number; modelPct: number; marketPct: number }; // every season together
+  versus: VersusOdds;
   backtest: boolean; // some of these numbers come from the backtest
 };
 

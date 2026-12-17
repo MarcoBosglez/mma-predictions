@@ -32,7 +32,7 @@ function Panel({
   const { t } = useLocale();
   return (
     <article className="glass flex min-w-0 flex-col rounded-card px-4 pt-[18px] pb-3 desk:px-[22px]">
-      <h3 className="kicker text-model">{label}</h3>
+      <h3 className="kicker text-accent">{label}</h3>
       <p className="mt-1.5 font-display text-[25px] leading-[1.1] tracking-[.01em] uppercase">{title}</p>
       <p className="mt-1 text-[13px] font-semibold text-ink2">
         {series && <>{series} · </>}
@@ -53,7 +53,7 @@ function Panel({
       </ul>
       <Link
         href={href}
-        className="ui-label mt-auto inline-flex items-center gap-1 self-start rounded-pill pt-2 pb-1 text-sm text-model hover:text-ink"
+        className="ui-label mt-auto inline-flex items-center gap-1 self-start rounded-pill pt-2 pb-1 text-sm text-accent hover:text-ink"
       >
         {t.compare.seeAll(fights.length)} <ChevronRight size={16} aria-hidden="true" />
       </Link>
@@ -68,9 +68,9 @@ export function CardCompare({ last, next }: { last: PastEvent; next: Card }) {
   const before = summarize(last.bouts);
   const now = summarize(next.bouts);
   const results = next.results && scoreCard(Object.values(next.results));
-  const shared = ({ averagePct, against }: ReturnType<typeof summarize>) => [
+  const shared = ({ averagePct, close }: ReturnType<typeof summarize>) => [
     { label: t.compare.average, value: `${averagePct}%` },
-    { label: t.compare.against, value: String(against) },
+    { label: t.compare.close, value: String(close) },
   ];
 
   return (

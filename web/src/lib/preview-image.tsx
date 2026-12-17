@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { Mantis } from "@/components/ui/mantis";
 import type { Bout } from "@/lib/data";
 import { readBout } from "@/lib/derive";
 import { longDate } from "@/lib/format";
@@ -29,9 +30,12 @@ export async function previewImage(bout: Bout, event: { series?: string; title: 
           fontFamily: "Anton",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 44 }}>
-          <span style={{ color: "#ff8a1f" }}>UFC PREDICTIONS & PICKS</span>
-          <span>{SITE_NAME.toUpperCase()}</span>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 44 }}>
+          <span style={{ color: "#3ddc97" }}>UFC PREDICTIONS & PICKS</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+            <Mantis size={84} />
+            <span>{SITE_NAME.toUpperCase()}</span>
+          </div>
         </div>
         {/* Sized by name length, so both names stay on one line. */}
         <div style={{ display: "flex", fontSize: Math.min(150, 2150 / names.length) }}>{names}</div>

@@ -15,16 +15,16 @@ function EventRow({ event }: { event: PastEventRow }) {
   return (
     <Link
       href={`/past/${event.id}`}
-      className="glass grid grid-cols-[auto_auto_1fr_18px] items-center gap-x-6 gap-y-2.5 rounded-card px-4 py-3.5 transition-colors hover:bg-panel2 tablet:grid-cols-[112px_minmax(0,1fr)_64px_64px_18px] tablet:gap-x-5 desk:px-[22px]"
+      className="glass grid grid-cols-[auto_1fr_18px] items-center gap-x-6 gap-y-2.5 rounded-card px-4 py-3.5 transition-colors hover:bg-panel2 tablet:grid-cols-[112px_minmax(0,1fr)_auto_18px] tablet:gap-x-5 desk:px-[22px]"
     >
-      <span className="col-span-4 flex items-baseline justify-between gap-3 tablet:col-span-1 tablet:block">
+      <span className="col-span-3 flex items-baseline justify-between gap-3 tablet:col-span-1 tablet:block">
         <span className="kicker block text-ink2">{weekdayDate(event.date, locale).replace(",", "")}</span>
         <span className="block text-xs text-ink2 tablet:mt-1">
           {t.past.fights(event.onCard)}
           {!event.live && <span className="tablet:block"> <span className="tablet:hidden">· </span>{t.past.backtest}</span>}
         </span>
       </span>
-      <span className="col-span-4 flex min-w-0 items-center gap-3.5 tablet:col-span-1">
+      <span className="col-span-3 flex min-w-0 items-center gap-3.5 tablet:col-span-1">
         <span className="flex flex-none -space-x-3">
           {event.headliners.map((fighter) => (
             <Avatar key={fighter.name} fighter={fighter} className="size-12 bg-bg" />
@@ -42,9 +42,8 @@ function EventRow({ event }: { event: PastEventRow }) {
           </span>
         </span>
       </span>
-      <Score source="model" right={event.model} total={event.fights} />
-      <Score source="market" right={event.market} total={event.fights} />
-      <ChevronRight size={18} aria-hidden="true" className="justify-self-end text-ink2 max-tablet:col-start-4" />
+      <Score right={event.model} total={event.fights} />
+      <ChevronRight size={18} aria-hidden="true" className="justify-self-end text-ink2 max-tablet:col-start-3" />
     </Link>
   );
 }

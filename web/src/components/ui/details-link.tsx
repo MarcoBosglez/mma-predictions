@@ -22,7 +22,7 @@ export function DetailsLink({
       href={`/fights/${bout.slug}`}
       prefetch={false}
       className={cn(
-        "ui-label inline-flex items-center gap-1 rounded-pill text-sm text-model hover:text-ink",
+        "ui-label inline-flex items-center gap-1 rounded-pill text-sm text-accent hover:text-ink",
         cover && "after:absolute after:inset-0 after:rounded-card",
         className,
       )}

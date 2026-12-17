@@ -1,7 +1,7 @@
 export const AUTHOR = "Marco Bosquez";
 export const GITHUB = "https://github.com/MarcoBosglez";
 export const PORTFOLIO = "https://macdmrk.vercel.app";
-export const SITE_NAME = "MMA Preds";
+export const SITE_NAME = "Mantis";
 
 // The site's public address, for links that have to be complete: the sitemap, link
 // previews, and which page is the original. Vercel fills in its own address. With a

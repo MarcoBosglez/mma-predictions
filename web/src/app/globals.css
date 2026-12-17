@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 /* ─── Colors ─────────────────────────────────────────────────────────
-   Our model is always orange, the winner of a fight green, and the betting
-   odds blue. All three stay apart with color blindness. */
+   Green is the site itself (the mantis): menu, buttons, links, background. A
+   fight's winner is the same green, always with the word or a check. Orange is
+   our pick and how it did, and blue the betting odds. All three stay apart
+   with color blindness. */
 :root {
   color-scheme: dark;
   --bg: #0e1730;
@@ -12,8 +14,8 @@
   --panel: rgba(243, 232, 210, 0.045);
   --panel2: rgba(243, 232, 210, 0.075);
   --track: rgba(243, 232, 210, 0.09);
-  --on-bg: #ff6a13;
-  --on-ink: #fff6e6;
+  --brand: #3ddc97;
+  --brand-ink: #04210f;
   --model: #ff8a1f;
   --model-ink: #1a0d00;
   --market: #4ea1ff;
@@ -21,12 +23,12 @@
   --won-ink: #04210f;
   --dot-ink: #0e1730;
   --foot: rgba(0, 0, 0, 0.14);
-  --foot-main: linear-gradient(90deg, rgba(255, 106, 19, 0.55), rgba(255, 106, 19, 0.08));
+  --foot-main: linear-gradient(90deg, rgba(243, 232, 210, 0.22), rgba(243, 232, 210, 0.05));
   --row-alt: rgba(243, 232, 210, 0.025);
 
   --dots: rgba(243, 232, 210, 0.1);
-  --halftone: rgba(255, 138, 31, 0.6);
-  --glow-a: rgba(255, 106, 19, 0.2);
+  --halftone: rgba(61, 220, 151, 0.6);
+  --glow-a: rgba(61, 220, 151, 0.2);
   --glow-b: rgba(78, 161, 255, 0.18);
   --grain-opacity: 0.16;
   --grain-blend: overlay;
@@ -45,8 +47,8 @@
   --color-panel: var(--panel);
   --color-panel2: var(--panel2);
   --color-track: var(--track);
-  --color-accent: var(--on-bg);
-  --color-accent-ink: var(--on-ink);
+  --color-accent: var(--brand);
+  --color-accent-ink: var(--brand-ink);
   --color-model: var(--model);
   --color-model-ink: var(--model-ink);
   --color-market: var(--market);
@@ -128,12 +130,12 @@
   /* Set before focus too, so color transitions don't fade the ring in. */
   a,
   button {
-    outline-color: var(--model);
+    outline-color: var(--brand);
   }
 
   a:focus-visible,
   button:focus-visible {
-    outline: 2px solid var(--model);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
 
@@ -195,5 +197,5 @@
   position: absolute;
   inset: 0 0 auto;
   height: 8px;
-  background: repeating-linear-gradient(90deg, var(--on-bg) 0 40px, var(--market) 40px 80px);
+  background: repeating-linear-gradient(90deg, var(--brand) 0 40px, var(--model) 40px 80px, var(--market) 80px 120px);
 }

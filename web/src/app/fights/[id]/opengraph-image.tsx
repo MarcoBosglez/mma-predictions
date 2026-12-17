@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getFight } from "@/lib/data";
 import { previewImage, previewSize } from "@/lib/preview-image";
 
-export const alt = "UFC prediction from MMA Preds";
+export const alt = "UFC prediction from Mantis";
 export const size = previewSize;
 export const contentType = "image/png";
 

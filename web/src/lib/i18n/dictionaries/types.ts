@@ -1,5 +1,5 @@
 import type { LastFight, Method, StatName, WeightClass, WinMethod } from "@/lib/data";
-import type { BoutKind, Verdict } from "@/lib/derive";
+import type { BoutKind } from "@/lib/derive";
 
 export type Locale = "en" | "es";
 
@@ -29,7 +29,7 @@ export type Dictionary = {
     // `picks` has the top fights, `more` is how many are left
     home: (card: { event: string; date: string; picks: { name: string; over: string; pct: number }[]; more: number }) => PageLabel;
     past: PageLabel;
-    event: (event: { event: string; date: string; model: number; market: number; fights: number }) => PageLabel;
+    event: (event: { event: string; date: string; model: number; fights: number }) => PageLabel;
     fight: (fight: FightLabel) => PageLabel;
     about: (trainedOn: string, testedOn: string) => PageLabel;
   };
@@ -39,9 +39,6 @@ export type Dictionary = {
   logo: { tagline: string; home: string };
   notice: { title: string; body: string };
   common: {
-    model: string;
-    market: string;
-    odds: string; // `market`, where there's little room
     rank: (n: number) => string;
     champion: string;
   };
@@ -78,19 +75,24 @@ export type Dictionary = {
   weight: Record<WeightClass, string>;
   accuracy: {
     title: string;
-    meta: (cards: number) => string;
+    meta: (fights: string, year: string) => string;
     view: string;
     running: string;
     perCard: string;
     runningTitle: string;
     perCardTitle: string;
     runningNote: (since: string) => string;
-    perCardNote: (won: number, total: number) => string;
+    perCardNote: string;
+    guessNote: string; // the dashed line
     cardColumn: string;
-    upsets: string;
-    cardsWon: string;
-    bySeason: string;
-    season: string;
+    recent: (cards: number) => string;
+    since: (year: string) => string;
+    bySure: string;
+    chance: string; // column: the model's chance for its pick
+    right: string; // column: how often those picks won
+    fights: string; // column
+    sureNote: string;
+    season: (year: string) => string;
     backtestTitle: string;
     backtestNote: string;
     seeCards: string;
@@ -107,11 +109,9 @@ export type Dictionary = {
     month: (cards: number) => string;
     fights: (n: number) => string;
     backtest: string;
-    logLoss: string;
-    lowerIsBetter: string;
-    verdict: Record<Verdict, string>;
     back: string;
     scored: (scored: number, onCard: number) => string;
+    favorites: (right: number, scored: number) => string; // the betting favorites on that card
     winner: string;
     draw: string;
     noContest: string;
@@ -132,7 +132,7 @@ export type Dictionary = {
     right: string;
     picks: string;
     average: string;
-    against: string;
+    close: string;
     over: (name: string) => string;
     noPick: (red: string, blue: string) => string;
     seeAll: (fights: number) => string;
@@ -206,6 +206,23 @@ export type Dictionary = {
     howTitle: string;
     howMeta: string;
     steps: { title: string; body: string }[];
+    // Our picks next to the betting favorites.
+    versus: {
+      title: string;
+      meta: (fights: string, year: string) => string;
+      byYear: string;
+      year: string;
+      ours: string;
+      favorites: string;
+      fights: string;
+      all: string;
+      yearNote: string;
+      split: string;
+      same: string;
+      sameNote: (right: string, fights: string) => string;
+      different: string;
+      differentNote: (right: string, fights: string, odds: string) => string;
+    };
   };
   notFound: { title: string; body: string };
   footer: {

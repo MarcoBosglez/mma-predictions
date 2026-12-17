@@ -1,4 +1,4 @@
-import type { AccuracyPoint, AnyBout, Bout, MethodChances, PastBout, PastEvent, WinMethod } from "@/lib/data";
+import type { AccuracyPoint, AnyBout, Bout, MethodChances, PastBout, WinMethod } from "@/lib/data";
 
 export type Side = "red" | "blue";
 // modelOnly: the market hasn't posted the fight. noPick: the model has no
@@ -92,33 +92,14 @@ export function scoreCard(bouts: PastBout[]) {
   };
 }
 
-export type Verdict = "model" | "market" | "even";
-
-function compare(model: number, market: number): Verdict {
-  if (model === market) return "even";
-  return model > market ? "model" : "market";
-}
-
-// Who gave the better chances. Lower log loss is better, hence the
-// swapped arguments.
-export const logLossVerdict = (event: PastEvent) => compare(event.logLossMarket, event.logLossModel);
-
 export function readAccuracy(cards: AccuracyPoint[]) {
-  const total = { model: 0, market: 0, fights: 0 };
-  const points = cards.map((card) => {
-    total.model += card.model;
-    total.market += card.market;
-    total.fights += card.fights;
-    return {
-      ...card,
-      modelPct: (card.model / card.fights) * 100,
-      marketPct: (card.market / card.fights) * 100,
-      modelRunning: (total.model / total.fights) * 100,
-      marketRunning: (total.market / total.fights) * 100,
-      winner: compare(card.model, card.market),
-    };
+  const total = { right: 0, fights: 0 };
+  const points = cards.map(({ id, date, model, fights }) => {
+    total.right += model;
+    total.fights += fights;
+    return { id, date, right: model, fights, pct: (model / fights) * 100, running: (total.right / total.fights) * 100 };
   });
-  return { points, total, cardsWon: points.filter((p) => p.winner === "model").length };
+  return { points, total };
 }
 
 export type AccuracyRow = ReturnType<typeof readAccuracy>["points"][number];
@@ -129,7 +110,7 @@ export function summarize(bouts: Pick<Bout, "modelRed" | "marketRed">[]) {
   return {
     picks: picked.length,
     averagePct: Math.round(picked.reduce((sum, b) => sum + (b.model?.pct ?? 0), 0) / Math.max(1, picked.length)),
-    against: picked.filter((b) => b.kind === "upset").length,
+    close: picked.filter((b) => b.kind === "flip").length,
   };
 }
 
