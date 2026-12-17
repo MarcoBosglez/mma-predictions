@@ -1,41 +1,60 @@
-import type { Method, WeightClass, WinMethod } from "@/lib/data";
+import type { LastFight, Method, StatName, WeightClass, WinMethod } from "@/lib/data";
 import type { BoutKind, Verdict } from "@/lib/derive";
 
 export type Locale = "en" | "es";
 
 export const LOCALES: Locale[] = ["en", "es"];
 export const LOCALE_COOKIE = "locale";
+export const LOCALE_HEADER = "x-locale"; // set by src/proxy.ts on the /es addresses
+
+// The address of a page in each language: "/past" and "/es/past".
+export const inLocale = (path: string, locale: Locale) => (locale === "es" ? `/es${path === "/" ? "" : path}` : path);
+export const withoutLocale = (path: string) => path.replace(/^\/es(?=\/|$)/, "") || "/";
+
+export type PageLabel = { title: string; description: string };
+export type FightLabel = {
+  red: string; // full names
+  blue: string;
+  event: string;
+  date: string;
+  pick?: { name: string; pct: number };
+  result?: { winner?: string; loser?: string };
+};
 
 // Every visible string on the site. Sentences built from data are
 // functions, so each language controls its own word order.
 export type Dictionary = {
-  description: string; // for search results and link previews
+  // Titles and descriptions for Google and link previews. Only here, not on the page.
+  seo: {
+    // `picks` has the top fights, `more` is how many are left
+    home: (card: { event: string; date: string; picks: { name: string; over: string; pct: number }[]; more: number }) => PageLabel;
+    past: PageLabel;
+    event: (event: { event: string; date: string; model: number; market: number; fights: number }) => PageLabel;
+    fight: (fight: FightLabel) => PageLabel;
+    about: (trainedOn: string, testedOn: string) => PageLabel;
+  };
   nav: { label: string; nextCard: string; past: string; about: string };
+  backToTop: string;
   switchLanguage: string; // written in the language it switches to
   logo: { tagline: string; home: string };
   notice: { title: string; body: string };
   common: {
     model: string;
     market: string;
-    pick: string;
+    odds: string; // `market`, where there's little room
     rank: (n: number) => string;
     champion: string;
   };
-  kind: Record<BoutKind, string>;
+  kind: Record<Extract<BoutKind, "upset" | "flip" | "noPick">, string>;
   hero: {
     kicker: (date: string) => string;
+    overKicker: (date: string) => string; // once it's over
     versus: string;
-    gap: string;
-    gapNote: (points: number, name: string) => string;
-    noGap: string;
-    split: (modelPick: string, marketPick: string) => string;
-    together: (pick: string) => string;
-    modelOnly: (pick: string) => string;
-    noPick: string;
     fights: (n: number) => string;
   };
   card: {
     title: string;
+    overTitle: string; // once it's over
     meta: (date: string, updated: string) => string;
     filter: string;
     all: string;
@@ -44,13 +63,16 @@ export type Dictionary = {
     mainEvent: string;
     coMain: string;
     rounds: (n: number) => string;
-    against: string;
-    gap: (points: number) => string;
-    // Fights where one side has no number.
+    ourPick: string;
     noPick: string;
-    noMarket: string;
-    statsOnly: string;
-    debut: (names: string[]) => string;
+    // `agrees` with the pick: undefined without one
+    odds: (name: string, pct: number, agrees?: boolean) => string;
+    noOdds: string;
+    oddsHint: string; // what the odds are
+    debut: (names: string[]) => string; // no pick
+    debutPick: (names: string[]) => string; // there's a pick
+    details: string; // link to the fight's page
+    of: (red: string, blue: string) => string; // after `details`, for screen readers
     noStats: string;
   };
   weight: Record<WeightClass, string>;
@@ -73,8 +95,14 @@ export type Dictionary = {
     backtestNote: string;
     seeCards: string;
   };
+  questions: {
+    title: string;
+    meta: string;
+    list: (fights: string, model: string, market: string) => { question: string; answer: string }[];
+  };
   past: {
     title: string;
+    event: string; // next to an event's date
     intro: string;
     month: (cards: number) => string;
     fights: (n: number) => string;
@@ -88,11 +116,12 @@ export type Dictionary = {
     draw: string;
     noContest: string;
     noWinner: string;
-    noMarket: string;
+    odds: (name: string, pct: number, agrees?: boolean) => string;
+    noOdds: string;
     statsOnly: string;
     titleBout: string;
-    won: string;
-    lost: string;
+    right: string;
+    wrong: string;
   };
   method: Record<Method, string>;
   compare: {
@@ -114,12 +143,58 @@ export type Dictionary = {
     likeliest: (name: string, by: string, pct: number) => string;
     decision: (pct: number) => string;
   };
+  // A fighter's last five fights.
+  lastFights: {
+    title: (n: number) => string;
+    before: (n: number) => string; // on a past fight's photo, so short
+    meta: string;
+    metaPast: string;
+    results: Record<LastFight["result"], (opponent: string) => string>;
+    // what the opponent was ranked that night
+    rank: (n: number) => string;
+    champion: string;
+    unranked: string;
+    outside: string; // not a UFC fight, so no rankings
+    round: (n: number) => string;
+  };
+  // A fight's own page.
+  fight: {
+    next: string; // back to the next card
+    kicker: string;
+    pastKicker: string;
+    question: (red: string, blue: string) => string;
+    pastQuestion: (red: string, blue: string) => string;
+    title: string; // title bout
+    note: string; // the author's comment on the fight
+    won: (winner: string, loser: string, by?: string, when?: { round: number; time: string }) => string;
+    by: Record<Exclude<Method, "other">, string>; // inside `won`
+    noWinner: (why: string) => string; // draw or no contest
+    chance: (pick: string, other: string, pct: number) => string;
+    chancePast: (pick: string, pct: number, right?: boolean) => string;
+    close: string;
+    noPick: string;
+    ending: (name: string, by: string, pct: number, judges: number) => string;
+    // `agrees` with the model: undefined when the model has no pick
+    market: (name: string, pct: number, agrees: boolean | undefined, past: boolean) => string;
+    noMarket: string;
+    debut: (names: string[], past: boolean) => string;
+    tape: string;
+    tapeRows: Record<"record" | "ufcRecord" | "age" | "height" | "reach" | "stance", string>;
+    stances: Record<string, string>;
+    stats: string;
+    statsMeta: string;
+    statRows: Record<StatName, string>;
+    statsNote: string;
+    others: string;
+  };
   about: {
     title: string;
     subtitle: string;
     why: string;
     weekly: string;
     honest: (fights: string, model: string, market: string) => string;
+    luck: (favoritesLost: string) => string;
+    portfolio: string;
     github: string;
     numbers: string;
     trainedOn: string;
@@ -135,6 +210,7 @@ export type Dictionary = {
   notFound: { title: string; body: string };
   footer: {
     madeBy: (name: string) => string;
+    portfolio: string;
     disclaimerTitle: string;
     disclaimer: (name: string) => string;
     sources: string;
@@ -142,5 +218,8 @@ export type Dictionary = {
     photos: string;
     pastOdds: string;
     pastFights: string;
+    otherFights: string;
+    pastRankings: string;
+    news: string;
   };
 };

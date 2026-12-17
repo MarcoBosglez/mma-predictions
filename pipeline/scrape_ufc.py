@@ -19,6 +19,7 @@ from mma.history import clean
 
 BASE = "https://www.ufc.com"
 DELAY_SECONDS = 15
+STARTS = ("data-early-card-timestamp", "data-prelims-card-timestamp", "data-main-card-timestamp")
 SEGMENTS = {"main-card": "main", "prelims-card": "prelims", "early-prelims": "early-prelims"}
 
 _last_request = 0.0
@@ -36,7 +37,10 @@ def get(url):
 
 
 def event_path(html, date):
-    """The /event/... link whose main card starts on `date` (the start time is in UTC, so allow a day)."""
+    """(the /event/... link, when its first fight starts) for the card on `date`, or (None, None).
+
+    It's found by the main card's start time, which is in UTC, so allow a day.
+    """
     soup = BeautifulSoup(html, "lxml")
     for card in soup.select(".c-card-event--result"):
         stamp, link = card.select_one("[data-main-card-timestamp]"), card.select_one('a[href*="/event/"]')
@@ -44,8 +48,9 @@ def event_path(html, date):
             continue
         start = datetime.fromtimestamp(int(stamp["data-main-card-timestamp"]), timezone.utc).replace(tzinfo=None)
         if timedelta(0) <= start - date < timedelta(days=1, hours=12):
-            return urlsplit(link["href"]).path
-    return None
+            first = min(int(stamp[k]) for k in STARTS if stamp.get(k))
+            return urlsplit(link["href"]).path, datetime.fromtimestamp(first, timezone.utc)
+    return None, None
 
 
 def country_code(flag_code):
@@ -98,12 +103,12 @@ def parse_card(html):
 
 
 def card(date):
-    """The ufc.com card on `date`, or [] if ufc.com doesn't list one."""
-    path = event_path(get(BASE + "/events").text, date)
+    """(the bouts on ufc.com's card on `date`, when the first one starts), or ([], None) if it doesn't list one."""
+    path, starts = event_path(get(BASE + "/events").text, date)
     if path is None:
         print(f"ufc.com has no event on {date:%Y-%m-%d}; photos, countries and rankings will be empty")
-        return []
-    return parse_card(get(BASE + path).text)
+        return [], None
+    return parse_card(get(BASE + path).text), starts
 
 
 def match_bout(red, blue, bouts):

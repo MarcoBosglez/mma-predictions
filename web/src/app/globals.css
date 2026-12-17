@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* ─── Colors ─────────────────────────────────────────────────────────
-   Model is always orange and market always blue, a pair that stays
-   apart with color blindness. --win/--agree and --loss/--upset reuse it. */
+   Our model is always orange, the winner of a fight green, and the betting
+   odds blue. All three stay apart with color blindness. */
 :root {
   color-scheme: dark;
   --bg: #0e1730;
@@ -17,7 +17,8 @@
   --model: #ff8a1f;
   --model-ink: #1a0d00;
   --market: #4ea1ff;
-  --market-ink: #0e1730;
+  --won: #3ddc97;
+  --won-ink: #04210f;
   --dot-ink: #0e1730;
   --foot: rgba(0, 0, 0, 0.14);
   --foot-main: linear-gradient(90deg, rgba(255, 106, 19, 0.55), rgba(255, 106, 19, 0.08));
@@ -29,13 +30,6 @@
   --glow-b: rgba(78, 161, 255, 0.18);
   --grain-opacity: 0.16;
   --grain-blend: overlay;
-}
-
-:root {
-  --agree: var(--market);
-  --win: var(--market);
-  --upset: var(--model);
-  --loss: var(--model);
 }
 
 @theme inline {
@@ -56,11 +50,8 @@
   --color-model: var(--model);
   --color-model-ink: var(--model-ink);
   --color-market: var(--market);
-  --color-market-ink: var(--market-ink);
-  --color-agree: var(--agree);
-  --color-upset: var(--upset);
-  --color-win: var(--win);
-  --color-loss: var(--loss);
+  --color-won: var(--won);
+  --color-won-ink: var(--won-ink);
   --color-dot-ink: var(--dot-ink);
   --color-row-alt: var(--row-alt);
 
@@ -97,6 +88,23 @@
   background: var(--panel);
   border-width: 1px;
   backdrop-filter: blur(12px);
+}
+
+/* What's behind a fighter's photo says how they stand: our pick, the winner, or neither. */
+@utility panel-pick {
+  background: radial-gradient(ellipse 85% 65% at 50% 32%, color-mix(in srgb, var(--model) 80%, var(--bg)), color-mix(in srgb, var(--model) 28%, var(--bg)));
+}
+
+@utility panel-won {
+  background: radial-gradient(ellipse 85% 65% at 50% 32%, color-mix(in srgb, var(--won) 75%, var(--bg)), color-mix(in srgb, var(--won) 24%, var(--bg)));
+}
+
+@utility panel-lost {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+@utility panel-other {
+  background: radial-gradient(ellipse 85% 65% at 50% 32%, rgba(243, 232, 210, 0.13), rgba(243, 232, 210, 0.04));
 }
 
 @layer base {

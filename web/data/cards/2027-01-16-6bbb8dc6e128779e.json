@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T22:53:55-06:00",
+  "updated_at": "2026-12-17T09:42:53-06:00",
   "event_id": "6bbb8dc6e128779e",
   "event": "UFC Fight Night: Rodriguez vs. Garcia",
   "date": "2027-01-16",
@@ -33,7 +33,65 @@
         "td_per_15_min": 0.71,
         "td_accuracy_pct": 29.0,
         "td_defense_pct": 59.0,
-        "sub_att_per_15_min": 0.6
+        "sub_att_per_15_min": 0.6,
+        "ufc_record": "11-4",
+        "last_fights": [
+          {
+            "date": "2025-04-12",
+            "event": "UFC 314",
+            "ufc": true,
+            "opponent": "Patricio Freire",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Featherweight",
+            "rank": null
+          },
+          {
+            "date": "2024-02-24",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Brian Ortega",
+            "result": "loss",
+            "method": "sub",
+            "round": 3,
+            "weight_class": "Featherweight",
+            "rank": 4
+          },
+          {
+            "date": "2023-07-08",
+            "event": "UFC 290",
+            "ufc": true,
+            "opponent": "Alexander Volkanovski",
+            "result": "loss",
+            "method": "ko",
+            "round": 3,
+            "weight_class": "Featherweight",
+            "rank": 0
+          },
+          {
+            "date": "2023-02-11",
+            "event": "UFC 284",
+            "ufc": true,
+            "opponent": "Josh Emmett",
+            "result": "win",
+            "method": "sub",
+            "round": 2,
+            "weight_class": "Featherweight",
+            "rank": 5
+          },
+          {
+            "date": "2022-07-16",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Brian Ortega",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Featherweight",
+            "rank": 2
+          }
+        ]
       },
       "blue": {
         "name": "Steve Garcia",
@@ -57,41 +115,86 @@
         "td_per_15_min": 0.77,
         "td_accuracy_pct": 40.0,
         "td_defense_pct": 89.0,
-        "sub_att_per_15_min": 0.4
+        "sub_att_per_15_min": 0.4,
+        "ufc_record": "8-3",
+        "last_fights": [
+          {
+            "date": "2026-06-14",
+            "event": "UFC Freedom 250",
+            "ufc": true,
+            "opponent": "Diego Lopes",
+            "result": "loss",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Featherweight",
+            "rank": 2
+          },
+          {
+            "date": "2025-11-01",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "David Onama",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Featherweight",
+            "rank": 13
+          },
+          {
+            "date": "2025-07-12",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Calvin Kattar",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Featherweight",
+            "rank": 14
+          },
+          {
+            "date": "2024-09-07",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Kyle Nelson",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Featherweight",
+            "rank": null
+          },
+          {
+            "date": "2024-07-20",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "SeungWoo Choi",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Featherweight",
+            "rank": null
+          }
+        ]
       },
       "odds": {
         "red": -130,
         "blue": 110,
         "source": "ufc.com"
       },
+      "debuts": [],
       "prediction": {
-        "pick": "red",
-        "p_red": 0.574,
-        "model": "stats_odds"
-      },
-      "other_models": {
-        "stats_only": 0.578,
-        "decision_tree": 0.637,
-        "betting_market": 0.543,
-        "markov_chain": 0.254
-      },
-      "markov_outcomes": {
-        "blue DEC": 0.084,
-        "blue KO": 0.662,
-        "red DEC": 0.054,
-        "red KO": 0.178,
-        "red SUB": 0.022
+        "pick": "blue",
+        "p_red": 0.4456
       },
       "win_methods": {
         "red": {
-          "ko": 0.3062,
-          "sub": 0.0696,
-          "dec": 0.1981
+          "ko": 0.2235,
+          "sub": 0.0655,
+          "dec": 0.1566
         },
         "blue": {
-          "ko": 0.2538,
-          "sub": 0.036,
-          "dec": 0.1363
+          "ko": 0.3588,
+          "sub": 0.0365,
+          "dec": 0.1591
         }
       }
     },
@@ -123,7 +226,65 @@
         "td_per_15_min": 0.51,
         "td_accuracy_pct": 50.0,
         "td_defense_pct": 64.0,
-        "sub_att_per_15_min": 0.1
+        "sub_att_per_15_min": 0.1,
+        "ufc_record": "10-5",
+        "last_fights": [
+          {
+            "date": "2026-08-01",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Uros Medic",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Welterweight",
+            "rank": 14
+          },
+          {
+            "date": "2025-07-19",
+            "event": "UFC 318",
+            "ufc": true,
+            "opponent": "Kevin Holland",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": 13
+          },
+          {
+            "date": "2025-05-03",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Santiago Ponzinibbio",
+            "result": "win",
+            "method": "ko",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2024-10-12",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Alex Morono",
+            "result": "win",
+            "method": "sd",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2024-06-22",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Kelvin Gastelum",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Middleweight",
+            "rank": null
+          }
+        ]
       },
       "blue": {
         "name": "Roberto Soldic",
@@ -146,37 +307,79 @@
         "sig_str_defense_pct": 74.0,
         "td_per_15_min": 3.0,
         "td_accuracy_pct": 100.0,
-        "td_defense_pct": 0.0,
-        "sub_att_per_15_min": 0.0
+        "td_defense_pct": null,
+        "sub_att_per_15_min": 0.0,
+        "ufc_record": "1-0",
+        "last_fights": [
+          {
+            "date": "2026-10-03",
+            "event": "UFC 332",
+            "ufc": true,
+            "opponent": "Khaos Williams",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2025-02-20",
+            "event": "One Championship",
+            "ufc": false,
+            "opponent": "Saygid Guseyn Arslanaliev",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Middleweight"
+          },
+          {
+            "date": "2023-05-05",
+            "event": "One Championship",
+            "ufc": false,
+            "opponent": "Zebaztian Kadestam",
+            "result": "loss",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Middleweight"
+          },
+          {
+            "date": "2022-12-02",
+            "event": "One Championship",
+            "ufc": false,
+            "opponent": "Murad Ramazanov",
+            "result": "nc",
+            "method": "other",
+            "round": 1,
+            "weight_class": "Middleweight"
+          },
+          {
+            "date": "2021-12-18",
+            "event": "KSW 65",
+            "ufc": false,
+            "opponent": "Mamed Khalidov",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Middleweight"
+          }
+        ]
       },
       "odds": null,
+      "debuts": [],
       "prediction": {
         "pick": "blue",
-        "p_red": 0.356,
-        "model": "stats_only"
-      },
-      "other_models": {
-        "stats_only": 0.356,
-        "decision_tree": 0.404,
-        "betting_market": null,
-        "markov_chain": 0.297
-      },
-      "markov_outcomes": {
-        "blue DEC": 0.703,
-        "red DEC": 0.16,
-        "red KO": 0.133,
-        "red SUB": 0.004
+        "p_red": 0.188
       },
       "win_methods": {
         "red": {
-          "ko": 0.1421,
-          "sub": 0.0288,
-          "dec": 0.1853
+          "ko": 0.0755,
+          "sub": 0.0186,
+          "dec": 0.0939
         },
         "blue": {
-          "ko": 0.1933,
-          "sub": 0.0945,
-          "dec": 0.356
+          "ko": 0.3943,
+          "sub": 0.0602,
+          "dec": 0.3575
         }
       }
     },
@@ -208,7 +411,65 @@
         "td_per_15_min": 0.0,
         "td_accuracy_pct": 0.0,
         "td_defense_pct": 75.0,
-        "sub_att_per_15_min": 0.1
+        "sub_att_per_15_min": 0.1,
+        "ufc_record": "6-5",
+        "last_fights": [
+          {
+            "date": "2026-08-15",
+            "event": "UFC 330",
+            "ufc": true,
+            "opponent": "Joel Alvarez",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2026-02-21",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Carlos Leal",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2025-07-12",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Jake Matthews",
+            "result": "loss",
+            "method": "sub",
+            "round": 1,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2025-03-15",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Elizeu Zaleski dos Santos",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2024-10-12",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Jared Gooden",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": null
+          }
+        ]
       },
       "blue": {
         "name": "Ignacio Bahamondes",
@@ -232,35 +493,82 @@
         "td_per_15_min": 0.0,
         "td_accuracy_pct": 0.0,
         "td_defense_pct": 68.0,
-        "sub_att_per_15_min": 0.6
+        "sub_att_per_15_min": 0.6,
+        "ufc_record": "7-4",
+        "last_fights": [
+          {
+            "date": "2026-09-12",
+            "event": "Noche UFC",
+            "ufc": true,
+            "opponent": "Muslim Salikhov",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2026-03-28",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Tofiq Musayev",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Lightweight",
+            "rank": null
+          },
+          {
+            "date": "2025-06-21",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Rafael Fiziev",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Lightweight",
+            "rank": 11
+          },
+          {
+            "date": "2025-03-08",
+            "event": "UFC 313",
+            "ufc": true,
+            "opponent": "Jalin Turner",
+            "result": "win",
+            "method": "sub",
+            "round": 1,
+            "weight_class": "Lightweight",
+            "rank": 13
+          },
+          {
+            "date": "2024-09-14",
+            "event": "UFC 306",
+            "ufc": true,
+            "opponent": "Manuel Torres",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Lightweight",
+            "rank": null
+          }
+        ]
       },
       "odds": null,
+      "debuts": [],
       "prediction": {
-        "pick": "blue",
-        "p_red": 0.444,
-        "model": "stats_only"
-      },
-      "other_models": {
-        "stats_only": 0.444,
-        "decision_tree": 0.519,
-        "betting_market": null,
-        "markov_chain": 0.773
-      },
-      "markov_outcomes": {
-        "blue KO": 0.227,
-        "red DEC": 0.478,
-        "red KO": 0.295
+        "pick": "red",
+        "p_red": 0.5024
       },
       "win_methods": {
         "red": {
-          "ko": 0.1584,
-          "sub": 0.0419,
-          "dec": 0.244
+          "ko": 0.1418,
+          "sub": 0.0413,
+          "dec": 0.3193
         },
         "blue": {
-          "ko": 0.3594,
-          "sub": 0.0489,
-          "dec": 0.1473
+          "ko": 0.2561,
+          "sub": 0.0619,
+          "dec": 0.1796
         }
       }
     },
@@ -292,7 +600,65 @@
         "td_per_15_min": 0.54,
         "td_accuracy_pct": 45.0,
         "td_defense_pct": 87.0,
-        "sub_att_per_15_min": 0.1
+        "sub_att_per_15_min": 0.1,
+        "ufc_record": "8-6",
+        "last_fights": [
+          {
+            "date": "2026-02-21",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Uros Medic",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2025-08-16",
+            "event": "UFC 319",
+            "ufc": true,
+            "opponent": "Carlos Prates",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Welterweight",
+            "rank": 12
+          },
+          {
+            "date": "2024-10-26",
+            "event": "UFC 308",
+            "ufc": true,
+            "opponent": "Rafael Dos Anjos",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Welterweight",
+            "rank": 15
+          },
+          {
+            "date": "2024-02-17",
+            "event": "UFC 298",
+            "ufc": true,
+            "opponent": "Ian Machado Garry",
+            "result": "loss",
+            "method": "sd",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": 10
+          },
+          {
+            "date": "2023-03-04",
+            "event": "UFC 285",
+            "ufc": true,
+            "opponent": "Shavkat Rakhmonov",
+            "result": "loss",
+            "method": "sub",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": 9
+          }
+        ]
       },
       "blue": {
         "name": "Chris Curtis",
@@ -316,37 +682,82 @@
         "td_per_15_min": 0.0,
         "td_accuracy_pct": 0.0,
         "td_defense_pct": 64.0,
-        "sub_att_per_15_min": 0.0
+        "sub_att_per_15_min": 0.0,
+        "ufc_record": "6-5",
+        "last_fights": [
+          {
+            "date": "2026-03-14",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Myktybek Orolbai",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2025-07-12",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Max Griffin",
+            "result": "win",
+            "method": "sd",
+            "round": 3,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2025-01-11",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Roman Kopylov",
+            "result": "loss",
+            "method": "ko",
+            "round": 3,
+            "weight_class": "Middleweight",
+            "rank": null
+          },
+          {
+            "date": "2024-04-06",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Brendan Allen",
+            "result": "loss",
+            "method": "sd",
+            "round": 5,
+            "weight_class": "Middleweight",
+            "rank": 6
+          },
+          {
+            "date": "2024-01-20",
+            "event": "UFC 297",
+            "ufc": true,
+            "opponent": "Marc-Andre Barriault",
+            "result": "win",
+            "method": "sd",
+            "round": 3,
+            "weight_class": "Middleweight",
+            "rank": null
+          }
+        ]
       },
       "odds": null,
+      "debuts": [],
       "prediction": {
         "pick": "red",
-        "p_red": 0.63,
-        "model": "stats_only"
-      },
-      "other_models": {
-        "stats_only": 0.63,
-        "decision_tree": 0.742,
-        "betting_market": null,
-        "markov_chain": 0.453
-      },
-      "markov_outcomes": {
-        "blue DEC": 0.358,
-        "blue KO": 0.189,
-        "red DEC": 0.136,
-        "red KO": 0.294,
-        "red SUB": 0.023
+        "p_red": 0.5868
       },
       "win_methods": {
         "red": {
-          "ko": 0.3111,
-          "sub": 0.0681,
-          "dec": 0.2514
+          "ko": 0.225,
+          "sub": 0.0462,
+          "dec": 0.3155
         },
         "blue": {
-          "ko": 0.126,
-          "sub": 0.0349,
-          "dec": 0.2086
+          "ko": 0.19,
+          "sub": 0.036,
+          "dec": 0.1872
         }
       }
     },
@@ -378,7 +789,65 @@
         "td_per_15_min": 1.08,
         "td_accuracy_pct": 33.0,
         "td_defense_pct": 58.0,
-        "sub_att_per_15_min": 0.5
+        "sub_att_per_15_min": 0.5,
+        "ufc_record": "11-7",
+        "last_fights": [
+          {
+            "date": "2026-08-08",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Billy Quarantillo",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Lightweight",
+            "rank": null
+          },
+          {
+            "date": "2025-09-13",
+            "event": "Noche UFC",
+            "ufc": true,
+            "opponent": "Alexander Hernandez",
+            "result": "loss",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Lightweight",
+            "rank": null
+          },
+          {
+            "date": "2025-01-18",
+            "event": "UFC 311",
+            "ufc": true,
+            "opponent": "Grant Dawson",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Lightweight",
+            "rank": null
+          },
+          {
+            "date": "2024-05-11",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Mateusz Rebecki",
+            "result": "win",
+            "method": "ko",
+            "round": 3,
+            "weight_class": "Lightweight",
+            "rank": null
+          },
+          {
+            "date": "2023-05-20",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Michael Johnson",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Lightweight",
+            "rank": null
+          }
+        ]
       },
       "blue": {
         "name": "MarQuel Mederos",
@@ -402,37 +871,82 @@
         "td_per_15_min": 0.21,
         "td_accuracy_pct": 6.0,
         "td_defense_pct": 80.0,
-        "sub_att_per_15_min": 0.0
+        "sub_att_per_15_min": 0.0,
+        "ufc_record": "4-0-1",
+        "last_fights": [
+          {
+            "date": "2026-08-22",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Mason Jones",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Lightweight",
+            "rank": null
+          },
+          {
+            "date": "2026-04-11",
+            "event": "UFC 327",
+            "ufc": true,
+            "opponent": "Chris Padilla",
+            "result": "draw",
+            "method": "md",
+            "round": 3,
+            "weight_class": "Lightweight",
+            "rank": null
+          },
+          {
+            "date": "2025-06-07",
+            "event": "UFC 316",
+            "ufc": true,
+            "opponent": "Mark Choinski",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Lightweight",
+            "rank": null
+          },
+          {
+            "date": "2025-03-29",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Austin Hubbard",
+            "result": "win",
+            "method": "sd",
+            "round": 3,
+            "weight_class": "Lightweight",
+            "rank": null
+          },
+          {
+            "date": "2024-02-03",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Landon Quinones",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Lightweight",
+            "rank": null
+          }
+        ]
       },
       "odds": null,
+      "debuts": [],
       "prediction": {
         "pick": "blue",
-        "p_red": 0.336,
-        "model": "stats_only"
-      },
-      "other_models": {
-        "stats_only": 0.336,
-        "decision_tree": 0.239,
-        "betting_market": null,
-        "markov_chain": 0.535
-      },
-      "markov_outcomes": {
-        "blue DEC": 0.311,
-        "blue KO": 0.154,
-        "red DEC": 0.279,
-        "red KO": 0.212,
-        "red SUB": 0.044
+        "p_red": 0.3838
       },
       "win_methods": {
         "red": {
-          "ko": 0.1219,
-          "sub": 0.0444,
-          "dec": 0.1696
+          "ko": 0.0794,
+          "sub": 0.0496,
+          "dec": 0.2548
         },
         "blue": {
-          "ko": 0.2137,
-          "sub": 0.0889,
-          "dec": 0.3615
+          "ko": 0.3197,
+          "sub": 0.0433,
+          "dec": 0.2532
         }
       }
     },
@@ -464,7 +978,61 @@
         "td_per_15_min": 2.0,
         "td_accuracy_pct": 50.0,
         "td_defense_pct": 85.0,
-        "sub_att_per_15_min": 0.0
+        "sub_att_per_15_min": 0.0,
+        "ufc_record": "1-0",
+        "last_fights": [
+          {
+            "date": "2026-07-25",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Damian Rzepecki",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Lightweight",
+            "rank": null
+          },
+          {
+            "date": "2025-10-07",
+            "event": "DWCS 9.9",
+            "ufc": false,
+            "opponent": "Lucas Caldas",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Lightweight"
+          },
+          {
+            "date": "2025-02-22",
+            "event": "UAE Warriors 58",
+            "ufc": false,
+            "opponent": "Shakhmar Sadygov",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Lightweight"
+          },
+          {
+            "date": "2024-07-27",
+            "event": "UAE Warriors 51",
+            "ufc": false,
+            "opponent": "Wilian Poles",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Catchweight"
+          },
+          {
+            "date": "2024-03-09",
+            "event": "RCC",
+            "ufc": false,
+            "opponent": "Erzhan Manarbekov",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Catchweight"
+          }
+        ]
       },
       "blue": {
         "name": "Piero Guaylupo",
@@ -486,17 +1054,82 @@
         "sig_str_absorbed_per_min": 17.67,
         "sig_str_defense_pct": 29.0,
         "td_per_15_min": 0.0,
-        "td_accuracy_pct": 0.0,
+        "td_accuracy_pct": null,
         "td_defense_pct": 100.0,
-        "sub_att_per_15_min": 0.0
+        "sub_att_per_15_min": 0.0,
+        "ufc_record": "0-0",
+        "last_fights": [
+          {
+            "date": "2026-09-22",
+            "event": "DWCS 10.7",
+            "ufc": false,
+            "opponent": "Callum Connor",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Lightweight"
+          },
+          {
+            "date": "2026-05-27",
+            "event": "Inka 57",
+            "ufc": false,
+            "opponent": "Maicon Miler",
+            "result": "win",
+            "method": "ko",
+            "round": 4,
+            "weight_class": "Lightweight"
+          },
+          {
+            "date": "2025-12-20",
+            "event": "Falcon MMA 6",
+            "ufc": false,
+            "opponent": "Paulo Roberto Aquiles",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Lightweight"
+          },
+          {
+            "date": "2025-08-17",
+            "event": "300 Sparta 41",
+            "ufc": false,
+            "opponent": "Douglas Silva",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Lightweight"
+          },
+          {
+            "date": "2025-03-30",
+            "event": "300 Sparta 39",
+            "ufc": false,
+            "opponent": "Robson Lima",
+            "result": "win",
+            "method": "ko",
+            "round": 3,
+            "weight_class": "Lightweight"
+          }
+        ]
       },
       "odds": null,
-      "prediction": null,
-      "no_prediction": {
-        "reason": "debut",
-        "fighters": [
-          "Piero Guaylupo"
-        ]
+      "debuts": [
+        "Piero Guaylupo"
+      ],
+      "prediction": {
+        "pick": "red",
+        "p_red": 0.6957
+      },
+      "win_methods": {
+        "red": {
+          "ko": 0.1807,
+          "sub": 0.0586,
+          "dec": 0.4565
+        },
+        "blue": {
+          "ko": 0.1448,
+          "sub": 0.0262,
+          "dec": 0.1333
+        }
       }
     },
     {
@@ -527,7 +1160,63 @@
         "td_per_15_min": 0.0,
         "td_accuracy_pct": 0.0,
         "td_defense_pct": 100.0,
-        "sub_att_per_15_min": 0.4
+        "sub_att_per_15_min": 0.4,
+        "ufc_record": "2-1",
+        "last_fights": [
+          {
+            "date": "2026-08-08",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Guilherme Pat",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2026-03-14",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Vitor Petrino",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-12-13",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Sean Sharaf",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-09-09",
+            "event": "DWCS 9.5",
+            "ufc": false,
+            "opponent": "Anthony Guarascio",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight"
+          },
+          {
+            "date": "2025-04-11",
+            "event": "LFA 206",
+            "ufc": false,
+            "opponent": "Raiden Kovacs",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Heavyweight"
+          }
+        ]
       },
       "blue": {
         "name": "Gokhan Saricam",
@@ -551,35 +1240,78 @@
         "td_per_15_min": 0.0,
         "td_accuracy_pct": 0.0,
         "td_defense_pct": 100.0,
-        "sub_att_per_15_min": 0.0
+        "sub_att_per_15_min": 0.0,
+        "ufc_record": "1-0",
+        "last_fights": [
+          {
+            "date": "2026-04-18",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Tanner Boser",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-11-15",
+            "event": "The Cage MMA 8",
+            "ufc": false,
+            "opponent": "Hyago Vieira Silva",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight"
+          },
+          {
+            "date": "2025-10-25",
+            "event": "Fair FC 24",
+            "ufc": false,
+            "opponent": "Natalicio Nascimento Filho",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight"
+          },
+          {
+            "date": "2023-06-16",
+            "event": "Bellator 297",
+            "ufc": false,
+            "opponent": "Daniel James",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Heavyweight"
+          },
+          {
+            "date": "2023-02-25",
+            "event": "Bellator 291",
+            "ufc": false,
+            "opponent": "Oleg Popov",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Heavyweight"
+          }
+        ]
       },
       "odds": null,
+      "debuts": [],
       "prediction": {
         "pick": "red",
-        "p_red": 0.712,
-        "model": "stats_only"
-      },
-      "other_models": {
-        "stats_only": 0.712,
-        "decision_tree": 0.742,
-        "betting_market": null,
-        "markov_chain": 0.311
-      },
-      "markov_outcomes": {
-        "blue KO": 0.689,
-        "red DEC": 0.147,
-        "red KO": 0.164
+        "p_red": 0.5984
       },
       "win_methods": {
         "red": {
-          "ko": 0.3626,
-          "sub": 0.0756,
-          "dec": 0.2742
+          "ko": 0.332,
+          "sub": 0.0432,
+          "dec": 0.2231
         },
         "blue": {
-          "ko": 0.1609,
-          "sub": 0.0339,
-          "dec": 0.0928
+          "ko": 0.1892,
+          "sub": 0.0503,
+          "dec": 0.1622
         }
       }
     },
@@ -611,7 +1343,65 @@
         "td_per_15_min": 2.73,
         "td_accuracy_pct": 44.0,
         "td_defense_pct": 0.0,
-        "sub_att_per_15_min": 0.7
+        "sub_att_per_15_min": 0.7,
+        "ufc_record": "2-3",
+        "last_fights": [
+          {
+            "date": "2026-08-01",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Vlasto Cepo",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Middleweight",
+            "rank": null
+          },
+          {
+            "date": "2025-08-09",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Uros Medic",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2024-02-03",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Charles Radtke",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2023-05-20",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Orion Cosce",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Welterweight",
+            "rank": null
+          },
+          {
+            "date": "2021-08-28",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Bryan Battle",
+            "result": "loss",
+            "method": "sub",
+            "round": 2,
+            "weight_class": "Middleweight",
+            "rank": null
+          }
+        ]
       },
       "blue": {
         "name": "Robert Valentin",
@@ -635,36 +1425,82 @@
         "td_per_15_min": 1.01,
         "td_accuracy_pct": 66.0,
         "td_defense_pct": 52.0,
-        "sub_att_per_15_min": 2.5
+        "sub_att_per_15_min": 2.5,
+        "ufc_record": "2-3",
+        "last_fights": [
+          {
+            "date": "2026-08-01",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Dusko Todorovic",
+            "result": "win",
+            "method": "sub",
+            "round": 1,
+            "weight_class": "Middleweight",
+            "rank": null
+          },
+          {
+            "date": "2026-04-18",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Julien Leblanc",
+            "result": "win",
+            "method": "sub",
+            "round": 1,
+            "weight_class": "Middleweight",
+            "rank": null
+          },
+          {
+            "date": "2025-07-19",
+            "event": "UFC 318",
+            "ufc": true,
+            "opponent": "Ateba Gautier",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Middleweight",
+            "rank": null
+          },
+          {
+            "date": "2025-04-05",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Torrez Finney",
+            "result": "loss",
+            "method": "sd",
+            "round": 3,
+            "weight_class": "Middleweight",
+            "rank": null
+          },
+          {
+            "date": "2024-08-24",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Ryan Loder",
+            "result": "loss",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Middleweight",
+            "rank": null
+          }
+        ]
       },
       "odds": null,
+      "debuts": [],
       "prediction": {
         "pick": "red",
-        "p_red": 0.628,
-        "model": "stats_only"
-      },
-      "other_models": {
-        "stats_only": 0.628,
-        "decision_tree": 0.637,
-        "betting_market": null,
-        "markov_chain": 0.866
-      },
-      "markov_outcomes": {
-        "blue DEC": 0.021,
-        "blue SUB": 0.113,
-        "red DEC": 0.502,
-        "red KO": 0.364
+        "p_red": 0.5416
       },
       "win_methods": {
         "red": {
-          "ko": 0.2417,
-          "sub": 0.0939,
-          "dec": 0.2926
+          "ko": 0.2566,
+          "sub": 0.0705,
+          "dec": 0.2146
         },
         "blue": {
-          "ko": 0.1118,
-          "sub": 0.1183,
-          "dec": 0.1417
+          "ko": 0.1654,
+          "sub": 0.2011,
+          "dec": 0.0918
         }
       }
     },
@@ -696,7 +1532,65 @@
         "td_per_15_min": 1.14,
         "td_accuracy_pct": 33.0,
         "td_defense_pct": 51.0,
-        "sub_att_per_15_min": 1.7
+        "sub_att_per_15_min": 1.7,
+        "ufc_record": "10-7",
+        "last_fights": [
+          {
+            "date": "2026-09-05",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Mario Pinto",
+            "result": "loss",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2026-04-25",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Marcus Buchecha",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-07-19",
+            "event": "UFC 318",
+            "ufc": true,
+            "opponent": "Lukasz Brzeski",
+            "result": "win",
+            "method": "sub",
+            "round": 1,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-03-15",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Waldo Cortes Acosta",
+            "result": "loss",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Heavyweight",
+            "rank": 12
+          },
+          {
+            "date": "2024-10-05",
+            "event": "UFC 307",
+            "ufc": true,
+            "opponent": "Ovince Saint Preux",
+            "result": "win",
+            "method": "sub",
+            "round": 1,
+            "weight_class": "Light Heavyweight",
+            "rank": null
+          }
+        ]
       },
       "blue": {
         "name": "Louie Sutherland",
@@ -720,36 +1614,81 @@
         "td_per_15_min": 4.49,
         "td_accuracy_pct": 40.0,
         "td_defense_pct": 33.0,
-        "sub_att_per_15_min": 0.0
+        "sub_att_per_15_min": 0.0,
+        "ufc_record": "1-3",
+        "last_fights": [
+          {
+            "date": "2026-08-08",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Jose Montanha",
+            "result": "loss",
+            "method": "sub",
+            "round": 1,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2026-05-02",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Tai Tuivasa",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2026-03-21",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Brando Pericic",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-10-25",
+            "event": "UFC 321",
+            "ufc": true,
+            "opponent": "Valter Walker",
+            "result": "loss",
+            "method": "sub",
+            "round": 1,
+            "weight_class": "Heavyweight",
+            "rank": 15
+          },
+          {
+            "date": "2025-06-15",
+            "event": "LFL 18",
+            "ufc": false,
+            "opponent": "Luke Newland",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight"
+          }
+        ]
       },
       "odds": null,
+      "debuts": [],
       "prediction": {
-        "pick": "blue",
-        "p_red": 0.444,
-        "model": "stats_only"
-      },
-      "other_models": {
-        "stats_only": 0.444,
-        "decision_tree": 0.404,
-        "betting_market": null,
-        "markov_chain": 0.481
-      },
-      "markov_outcomes": {
-        "blue DEC": 0.519,
-        "red DEC": 0.183,
-        "red KO": 0.187,
-        "red SUB": 0.111
+        "pick": "red",
+        "p_red": 0.5096
       },
       "win_methods": {
         "red": {
-          "ko": 0.1953,
-          "sub": 0.083,
-          "dec": 0.1653
+          "ko": 0.1837,
+          "sub": 0.1971,
+          "dec": 0.1289
         },
         "blue": {
-          "ko": 0.2495,
-          "sub": 0.0656,
-          "dec": 0.2413
+          "ko": 0.2346,
+          "sub": 0.0563,
+          "dec": 0.1995
         }
       }
     },
@@ -781,7 +1720,64 @@
         "td_per_15_min": 2.05,
         "td_accuracy_pct": 54.0,
         "td_defense_pct": 52.0,
-        "sub_att_per_15_min": 1.4
+        "sub_att_per_15_min": 1.4,
+        "ufc_record": "3-1",
+        "last_fights": [
+          {
+            "date": "2026-10-03",
+            "event": "UFC 332",
+            "ufc": true,
+            "opponent": "Imanol Rodriguez",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Flyweight",
+            "rank": null
+          },
+          {
+            "date": "2026-07-18",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Stewart Nicoll",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Flyweight",
+            "rank": null
+          },
+          {
+            "date": "2026-02-21",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Luis Gurule",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Flyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-09-13",
+            "event": "Noche UFC",
+            "ufc": true,
+            "opponent": "Alessandro Costa",
+            "result": "win",
+            "method": "ko",
+            "round": 3,
+            "weight_class": "Flyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-05-25",
+            "event": "Fury FC 104",
+            "ufc": false,
+            "opponent": "German Orpineda Ponce",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Bantamweight"
+          }
+        ]
       },
       "blue": {
         "name": "Michael Aljarouj",
@@ -805,34 +1801,78 @@
         "td_per_15_min": 0.0,
         "td_accuracy_pct": 0.0,
         "td_defense_pct": 62.0,
-        "sub_att_per_15_min": 1.0
+        "sub_att_per_15_min": 1.0,
+        "ufc_record": "0-1",
+        "last_fights": [
+          {
+            "date": "2026-09-05",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Fabia Sintes",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Flyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-04-12",
+            "event": "HXMMA 26",
+            "ufc": false,
+            "opponent": "Romero Reis",
+            "result": "nc",
+            "method": "other",
+            "round": 5,
+            "weight_class": "Flyweight"
+          },
+          {
+            "date": "2024-11-23",
+            "event": "HXMMA 21",
+            "ufc": false,
+            "opponent": "Pedro Nobre",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Flyweight"
+          },
+          {
+            "date": "2024-06-08",
+            "event": "HXMMA 18",
+            "ufc": false,
+            "opponent": "Lenno Rodrigo Pinheiro da Silva",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Flyweight"
+          },
+          {
+            "date": "2024-01-27",
+            "event": "Jungle Strike Championship",
+            "ufc": false,
+            "opponent": "Liridon Ramani",
+            "result": "win",
+            "method": "ud",
+            "round": 5,
+            "weight_class": "Flyweight"
+          }
+        ]
       },
       "odds": null,
+      "debuts": [],
       "prediction": {
         "pick": "red",
-        "p_red": 0.662,
-        "model": "stats_only"
-      },
-      "other_models": {
-        "stats_only": 0.662,
-        "decision_tree": 0.637,
-        "betting_market": null,
-        "markov_chain": 1.0
-      },
-      "markov_outcomes": {
-        "red DEC": 0.805,
-        "red KO": 0.195
+        "p_red": 0.7124
       },
       "win_methods": {
         "red": {
-          "ko": 0.1548,
-          "sub": 0.1036,
-          "dec": 0.4035
+          "ko": 0.2024,
+          "sub": 0.1497,
+          "dec": 0.3603
         },
         "blue": {
-          "ko": 0.084,
-          "sub": 0.0728,
-          "dec": 0.1814
+          "ko": 0.087,
+          "sub": 0.0501,
+          "dec": 0.1505
         }
       }
     },
@@ -864,7 +1904,65 @@
         "td_per_15_min": 0.49,
         "td_accuracy_pct": 45.0,
         "td_defense_pct": 80.0,
-        "sub_att_per_15_min": 0.2
+        "sub_att_per_15_min": 0.2,
+        "ufc_record": "8-7-1",
+        "last_fights": [
+          {
+            "date": "2026-08-22",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Shamil Gaziev",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-12-13",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Marcus Buchecha",
+            "result": "draw",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-07-12",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Valter Walker",
+            "result": "loss",
+            "method": "sub",
+            "round": 1,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2024-12-07",
+            "event": "UFC 310",
+            "ufc": true,
+            "opponent": "Lukasz Brzeski",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2024-10-26",
+            "event": "UFC 308",
+            "ufc": true,
+            "opponent": "Chris Barnett",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight",
+            "rank": null
+          }
+        ]
       },
       "blue": {
         "name": "Elisha Ellison",
@@ -888,35 +1986,79 @@
         "td_per_15_min": 0.0,
         "td_accuracy_pct": 0.0,
         "td_defense_pct": 100.0,
-        "sub_att_per_15_min": 0.0
+        "sub_att_per_15_min": 0.0,
+        "ufc_record": "0-2",
+        "last_fights": [
+          {
+            "date": "2026-07-11",
+            "event": "UFC 329",
+            "ufc": true,
+            "opponent": "Gable Steveson",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-09-27",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Brando Pericic",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight",
+            "rank": null
+          },
+          {
+            "date": "2025-01-25",
+            "event": "ExciteFight",
+            "ufc": false,
+            "opponent": "Rafael Brewster",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight"
+          },
+          {
+            "date": "2024-10-05",
+            "event": "Fighting Force Championships 3",
+            "ufc": false,
+            "opponent": "Spur Roundstone",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight"
+          },
+          {
+            "date": "2024-08-31",
+            "event": "ExciteFight",
+            "ufc": false,
+            "opponent": "Johnnie Burlington",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Heavyweight"
+          }
+        ]
       },
       "odds": null,
+      "debuts": [],
       "prediction": {
         "pick": "red",
-        "p_red": 0.514,
-        "model": "stats_only"
-      },
-      "other_models": {
-        "stats_only": 0.514,
-        "decision_tree": 0.404,
-        "betting_market": null,
-        "markov_chain": 1.0
-      },
-      "markov_outcomes": {
-        "red DEC": 0.607,
-        "red KO": 0.368,
-        "red SUB": 0.025
+        "p_red": 0.8317
       },
       "win_methods": {
         "red": {
-          "ko": 0.2243,
-          "sub": 0.0405,
-          "dec": 0.2493
+          "ko": 0.5571,
+          "sub": 0.0802,
+          "dec": 0.1944
         },
         "blue": {
-          "ko": 0.2451,
-          "sub": 0.0644,
-          "dec": 0.1764
+          "ko": 0.089,
+          "sub": 0.0286,
+          "dec": 0.0507
         }
       }
     },
@@ -948,7 +2090,65 @@
         "td_per_15_min": 1.12,
         "td_accuracy_pct": 29.0,
         "td_defense_pct": 63.0,
-        "sub_att_per_15_min": 0.2
+        "sub_att_per_15_min": 0.2,
+        "ufc_record": "6-6",
+        "last_fights": [
+          {
+            "date": "2026-03-14",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Piera Rodriguez",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Women's Strawweight",
+            "rank": null
+          },
+          {
+            "date": "2025-09-06",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Shauna Bannon",
+            "result": "win",
+            "method": "sub",
+            "round": 2,
+            "weight_class": "Women's Strawweight",
+            "rank": null
+          },
+          {
+            "date": "2025-03-15",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Stephanie Luciano",
+            "result": "win",
+            "method": "sd",
+            "round": 3,
+            "weight_class": "Women's Strawweight",
+            "rank": null
+          },
+          {
+            "date": "2024-08-03",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Viktoriia Dudakova",
+            "result": "win",
+            "method": "sd",
+            "round": 3,
+            "weight_class": "Women's Strawweight",
+            "rank": null
+          },
+          {
+            "date": "2024-02-24",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Yazmin Jauregui",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Women's Strawweight",
+            "rank": null
+          }
+        ]
       },
       "blue": {
         "name": "Karolina Kowalkiewicz",
@@ -972,37 +2172,82 @@
         "td_per_15_min": 0.36,
         "td_accuracy_pct": 23.0,
         "td_defense_pct": 74.0,
-        "sub_att_per_15_min": 0.2
+        "sub_att_per_15_min": 0.2,
+        "ufc_record": "9-10",
+        "last_fights": [
+          {
+            "date": "2025-10-11",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Julia Polastri",
+            "result": "loss",
+            "method": "ko",
+            "round": 3,
+            "weight_class": "Women's Strawweight",
+            "rank": null
+          },
+          {
+            "date": "2024-11-09",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Denise Gomes",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Women's Strawweight",
+            "rank": null
+          },
+          {
+            "date": "2024-05-04",
+            "event": "UFC 301",
+            "ufc": true,
+            "opponent": "Iasmin Lucindo",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Women's Strawweight",
+            "rank": null
+          },
+          {
+            "date": "2023-10-07",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Diana Belbita",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Women's Strawweight",
+            "rank": null
+          },
+          {
+            "date": "2023-05-20",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Vanessa Demopoulos",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Women's Strawweight",
+            "rank": null
+          }
+        ]
       },
       "odds": null,
+      "debuts": [],
       "prediction": {
         "pick": "red",
-        "p_red": 0.745,
-        "model": "stats_only"
-      },
-      "other_models": {
-        "stats_only": 0.745,
-        "decision_tree": 0.742,
-        "betting_market": null,
-        "markov_chain": 0.435
-      },
-      "markov_outcomes": {
-        "blue DEC": 0.56,
-        "blue SUB": 0.005,
-        "red DEC": 0.344,
-        "red KO": 0.067,
-        "red SUB": 0.024
+        "p_red": 0.8138
       },
       "win_methods": {
         "red": {
-          "ko": 0.1195,
-          "sub": 0.1016,
-          "dec": 0.5242
+          "ko": 0.1295,
+          "sub": 0.1331,
+          "dec": 0.5512
         },
         "blue": {
-          "ko": 0.0198,
-          "sub": 0.0248,
-          "dec": 0.2101
+          "ko": 0.0277,
+          "sub": 0.0235,
+          "dec": 0.135
         }
       }
     },
@@ -1032,9 +2277,63 @@
         "sig_str_absorbed_per_min": 5.73,
         "sig_str_defense_pct": 35.0,
         "td_per_15_min": 0.0,
-        "td_accuracy_pct": 0.0,
+        "td_accuracy_pct": null,
         "td_defense_pct": 77.0,
-        "sub_att_per_15_min": 0.0
+        "sub_att_per_15_min": 0.0,
+        "ufc_record": "0-1",
+        "last_fights": [
+          {
+            "date": "2026-07-11",
+            "event": "UFC 329",
+            "ufc": true,
+            "opponent": "Farid Basharat",
+            "result": "loss",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Bantamweight",
+            "rank": 15
+          },
+          {
+            "date": "2026-01-30",
+            "event": "Fury FC 114",
+            "ufc": false,
+            "opponent": "Josh Walker",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Bantamweight"
+          },
+          {
+            "date": "2025-11-21",
+            "event": "Fury FC",
+            "ufc": false,
+            "opponent": "Marcelo Reyes",
+            "result": "win",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Bantamweight"
+          },
+          {
+            "date": "2025-05-25",
+            "event": "Fury FC 104",
+            "ufc": false,
+            "opponent": "Kevin Rosas",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Bantamweight"
+          },
+          {
+            "date": "2025-02-07",
+            "event": "Fury FC 101",
+            "ufc": false,
+            "opponent": "Armando Zuniga",
+            "result": "win",
+            "method": "ko",
+            "round": 2,
+            "weight_class": "Bantamweight"
+          }
+        ]
       },
       "blue": {
         "name": "Toshiomi Kazama",
@@ -1058,35 +2357,81 @@
         "td_per_15_min": 1.94,
         "td_accuracy_pct": 16.0,
         "td_defense_pct": 66.0,
-        "sub_att_per_15_min": 1.0
+        "sub_att_per_15_min": 1.0,
+        "ufc_record": "1-3",
+        "last_fights": [
+          {
+            "date": "2025-08-09",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Elijah Smith",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Bantamweight",
+            "rank": null
+          },
+          {
+            "date": "2024-08-10",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Charalampos Grigoriou",
+            "result": "win",
+            "method": "sub",
+            "round": 2,
+            "weight_class": "Bantamweight",
+            "rank": null
+          },
+          {
+            "date": "2023-08-26",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Garrett Armfield",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Bantamweight",
+            "rank": null
+          },
+          {
+            "date": "2023-02-04",
+            "event": "UFC Fight Night",
+            "ufc": true,
+            "opponent": "Rinya Nakamura",
+            "result": "loss",
+            "method": "ko",
+            "round": 1,
+            "weight_class": "Bantamweight",
+            "rank": null
+          },
+          {
+            "date": "2022-06-09",
+            "event": "Road to UFC 1.1",
+            "ufc": false,
+            "opponent": "Maimaitituoheti Keremuaili",
+            "result": "win",
+            "method": "ud",
+            "round": 3,
+            "weight_class": "Bantamweight"
+          }
+        ]
       },
       "odds": null,
+      "debuts": [],
       "prediction": {
         "pick": "red",
-        "p_red": 0.668,
-        "model": "stats_only"
-      },
-      "other_models": {
-        "stats_only": 0.668,
-        "decision_tree": 0.636,
-        "betting_market": null,
-        "markov_chain": 0.529
-      },
-      "markov_outcomes": {
-        "blue DEC": 0.116,
-        "blue SUB": 0.355,
-        "red DEC": 0.529
+        "p_red": 0.8085
       },
       "win_methods": {
         "red": {
-          "ko": 0.1812,
-          "sub": 0.1344,
-          "dec": 0.3521
+          "ko": 0.4505,
+          "sub": 0.0765,
+          "dec": 0.2816
         },
         "blue": {
-          "ko": 0.0802,
-          "sub": 0.0873,
-          "dec": 0.1649
+          "ko": 0.0393,
+          "sub": 0.0643,
+          "dec": 0.0879
         }
       }
     }

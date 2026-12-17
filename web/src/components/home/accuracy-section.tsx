@@ -92,7 +92,7 @@ export function AccuracySection({ accuracy }: { accuracy: Accuracy }) {
             <TotalStat label={t.common.market} right={total.market} total={total.fights} className="text-market" />
             <div>
               <dt className="kicker text-ink2">{t.accuracy.upsets}</dt>
-              <dd className={cn(SMALL_NUMBER, "text-upset")}>
+              <dd className={cn(SMALL_NUMBER, "text-model")}>
                 {accuracy.upsetPicks.hit} / {accuracy.upsetPicks.total}
               </dd>
             </div>
@@ -116,7 +116,7 @@ export function AccuracySection({ accuracy }: { accuracy: Accuracy }) {
                     {t.common.model}
                   </th>
                   <th scope="col" className="pr-3 text-market">
-                    {t.common.market}
+                    {t.common.odds}
                   </th>
                   <th scope="col" className="w-8 text-right text-ink2 normal-case">
                     n

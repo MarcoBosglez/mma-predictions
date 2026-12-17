@@ -21,6 +21,10 @@ export function shortDate(iso: string, locale: Locale) {
   return locale === "es" ? `${day} ${month}` : `${month} ${day}`;
 }
 
+// "Dec 13, 2026" / "13 dic 2026"
+export const dateWithYear = (iso: string, locale: Locale) =>
+  `${shortDate(iso, locale)}${locale === "es" ? "" : ","} ${iso.slice(0, 4)}`;
+
 // "Sat, Dec 13" / "sáb 13 dic"
 export function weekdayDate(iso: string, locale: Locale) {
   const day = NAMES[locale].days[new Date(`${iso}T00:00:00Z`).getUTCDay()];
@@ -37,6 +41,23 @@ export function monthYear(month: string, locale: Locale) {
   const [year, number] = month.split("-");
   return `${FULL_MONTHS[locale][Number(number) - 1]} ${year}`;
 }
+
+// "January 16, 2027" / "16 de enero de 2027"
+export function longDate(iso: string, locale: Locale) {
+  const [year, month, day] = iso.split("-").map(Number);
+  const name = FULL_MONTHS[locale][month - 1];
+  return locale === "es" ? `${day} de ${name} de ${year}` : `${name} ${day}, ${year}`;
+}
+
+// 5'11" / "180 cm"
+export function height(cm: number, locale: Locale) {
+  const inches = Math.round(cm / 2.54);
+  return locale === "es" ? `${Math.round(cm)} cm` : `${Math.floor(inches / 12)}'${inches % 12}"`;
+}
+
+// 75" / "191 cm"
+export const reach = (cm: number, locale: Locale) =>
+  locale === "es" ? `${Math.round(cm)} cm` : `${Math.round((cm / 2.54) * 10) / 10}"`;
 
 // "9,048". Written by hand for the same reason as the names above.
 export const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ",");

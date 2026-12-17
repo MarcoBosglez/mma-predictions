@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import { DICTIONARIES, LOCALE_COOKIE, type Dictionary, type Locale } from "@/lib/i18n/dictionaries";
+import { DICTIONARIES, LOCALE_COOKIE, withoutLocale, type Dictionary, type Locale } from "@/lib/i18n/dictionaries";
 
 type LocaleContextValue = {
   locale: Locale;
@@ -23,6 +23,11 @@ export function LocaleProvider({ initial, children }: { initial: Locale; childre
       document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
     } catch {
       // Cookies blocked: the choice lasts until the page reloads.
+    }
+    // /es addresses are always in Spanish, so leave them when switching to English.
+    const { pathname, search, hash } = window.location;
+    if (next === "en" && withoutLocale(pathname) !== pathname) {
+      window.history.replaceState(null, "", withoutLocale(pathname) + search + hash);
     }
   };
 

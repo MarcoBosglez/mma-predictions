@@ -4,7 +4,7 @@ import { useLocale } from "@/components/providers/locale-provider";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Accuracy, Numbers } from "@/lib/data";
 import { thousands } from "@/lib/format";
-import { GITHUB } from "@/lib/site";
+import { GITHUB, PORTFOLIO } from "@/lib/site";
 
 export function AboutPage({ numbers, tested }: { numbers: Numbers; tested: Accuracy["tested"] }) {
   const { t } = useLocale();
@@ -27,15 +27,26 @@ export function AboutPage({ numbers, tested }: { numbers: Numbers; tested: Accur
             <p>{t.about.why}</p>
             <p>{t.about.weekly}</p>
             <p>{t.about.honest(thousands(tested.n), pct(tested.modelPct), pct(tested.marketPct))}</p>
+            <p>{t.about.luck(pct(100 - tested.marketPct))}</p>
           </div>
-          <a
-            href={GITHUB}
-            target="_blank"
-            rel="noreferrer"
-            className="ui-label mt-6 inline-flex h-11 items-center rounded-pill bg-accent px-5 text-sm text-accent-ink"
-          >
-            {t.about.github}
-          </a>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href={PORTFOLIO}
+              target="_blank"
+              rel="noreferrer"
+              className="ui-label inline-flex h-11 items-center rounded-pill bg-accent px-5 text-sm text-accent-ink"
+            >
+              {t.about.portfolio}
+            </a>
+            <a
+              href={GITHUB}
+              target="_blank"
+              rel="noreferrer"
+              className="ui-label inline-flex h-11 items-center rounded-pill border border-line bg-panel2 px-5 text-sm hover:text-model"
+            >
+              {t.about.github}
+            </a>
+          </div>
         </div>
 
         <aside className="glass self-start rounded-card px-5 py-5 desk:px-6">

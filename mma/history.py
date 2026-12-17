@@ -5,15 +5,13 @@ data/history/fighters.csv   one row per fighter, keyed by the ufcstats fighter i
 data/history/odds.csv       market odds the Kaggle dataset doesn't have, keyed by fight id
 
 pre_fight_stats() produces the same column names as ufc-master.csv (R_avg_TD_landed, ...).
-Training and the weekly predictions both call it, so the definitions always match.
+The class project's models are trained and tested on it. It also tells which fights have stats to go on.
 """
 import re
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
-from mma.features import add_stats
 
 HISTORY_DIR = Path(__file__).resolve().parents[1] / "data" / "history"
 FIGHTS_PATH = HISTORY_DIR / "fights.csv"
@@ -57,10 +55,12 @@ def fight_minutes(round_, time, time_format):
     return round(sum(earlier) + mins + secs / 60, 3)
 
 
+WEIGHT_CLASS = re.compile(r"(Women's )?(Straw|Fly|Bantam|Feather|Light Heavy|Light|Welter|Middle|Heavy)weight|Catch ?weight|Open ?weight", re.I)
+
+
 def weight_class_of(title):
     """'UFC Interim Lightweight Title Bout' -> 'Lightweight'"""
-    m = re.search(r"(Women's )?(Straw|Fly|Bantam|Feather|Light Heavy|Light|Welter|Middle|Heavy)weight|Catch ?weight|Open ?weight",
-                  clean(title), re.I)
+    m = WEIGHT_CLASS.search(clean(title))
     return m[0] if m else clean(title)
 
 
@@ -171,4 +171,4 @@ def pre_fight_stats(fights, fighters):
     out["R_fighter"], out["B_fighter"] = fights["red"], fights["blue"]
     out["no_of_rounds"] = fights["scheduled_rounds"]
     out["Winner"] = fights["result"].map({"red": "Red", "blue": "Blue"})
-    return add_stats(out) if add_stats else out
+    return out

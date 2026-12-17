@@ -1,30 +1,36 @@
 """Weekly job: new results + the next UFC card -> predictions -> web/data/predictions.json.
 
     python -m pipeline.predict_upcoming
+    python -m pipeline.predict_upcoming --fight-night     the same, but only from the day before a card to the day after
 
 1. Adds events finished since the last run to data/history/ and scores the predictions made for them.
 2. Reads the next card on ufcstats.com, and the pages of fighters it hasn't read for this card yet.
 3. Reads photos, flags, rankings and odds on ufc.com.
-4. Predicts every fight and writes predictions.json, plus a copy in web/data/cards/ that stays
-   after the event. If nothing changed since the last run, no file is touched.
+4. Predicts every fight from stats alone (the odds are only shown next to the pick) and writes predictions.json, plus a
+   copy in web/data/cards/ that stays after the event. If nothing changed since the last run, no file is touched.
+
+Picks can change until the first fight starts, never after. The day after a card it stays on the site with its winners,
+and the next one takes its place on Monday.
 """
+import argparse
 import json
 import os
-from datetime import datetime
+import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
 import pandas as pd
 
-from mma.data import market_p_red
-from mma.features import NEEDED_COLUMNS, add_diff_features
+from mma.features import NEEDED_COLUMNS
 from mma.history import FIGHT_COLUMNS, load_fighters, load_fights, pre_fight_stats
-from mma.markov import simulate_many
-from mma.methods import usual_methods, win_methods
+from mma.site_model import get_ready
 from pipeline import scrape_ufc as ufc
 from pipeline import scrape_ufcstats as ufcstats
+from pipeline.details import none_if_nan, ufc_numbers, win_methods
 from pipeline.fetch_odds import fetch_upcoming_odds
-from pipeline.odds_history import update_odds
+from pipeline.last_fights import last_fights, rank_lookup
+from pipeline.odds_history import update_past_cards
 from pipeline.results import CARDS_DIR, DATA_DIR, score_live_cards
 from pipeline.update_history import update, upsert_fighters
 
@@ -32,8 +38,17 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "models" / "fight_models.joblib"
 OUT_PATH = DATA_DIR / "predictions.json"
 NUMBERS_PATH = DATA_DIR / "numbers.json"
+NO_CARD = 3     # exit code of --fight-night when there's no card, so weekly.cmd doesn't publish anything
 STATS = ("record", "sig_str_landed_per_min", "sig_str_accuracy_pct", "sig_str_absorbed_per_min", "sig_str_defense_pct",
          "td_per_15_min", "td_accuracy_pct", "td_defense_pct", "sub_att_per_15_min")
+
+
+def card_on_site(today):
+    """(event id, days until it) of the card on the site, negative once it's over. (None, None) without one."""
+    if not OUT_PATH.exists():
+        return None, None
+    card = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+    return card["event_id"], (pd.Timestamp(card["date"]) - today).days
 
 
 def already_read(event):
@@ -51,11 +66,15 @@ def already_read(event):
     return {i: c for i, c in corners.items() if c["height_cm"] and c["reach_cm"] and c["dob"]}
 
 
-def scrape():
-    """Everything needed from ufcstats.com: (event, bouts, {fighter_id: (bio, career stats)}, earlier)."""
+def scrape(today, next_card):
+    """Everything needed from ufcstats.com: (event, bouts, {fighter_id: (bio, career stats)}, earlier).
+
+    next_card: False to only read new results.
+    """
     with ufcstats.Browser() as site:
         print(update(site), "fights added to the history")
-        today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        if not next_card:
+            return None, [], {}, {}
         event = next((e for e in ufcstats.upcoming_events(site) if e["date"] >= today), None)
         bouts = ufcstats.event_bouts(site, event["event_id"]) if event else []
         earlier = already_read(event) if event else {}
@@ -91,55 +110,39 @@ def api_odds():
              "blue": {"name": o["fighter_b"], "odds": o["odds_b"]}, "segment": None} for o in fetch_upcoming_odds()]
 
 
-def build_frame(event, bouts, fighters, odds):
-    """One row per bout, with the columns the models were trained on."""
+def with_history(event, bouts, fighters):
+    """(every earlier fight plus this card, everyone's bios), what the model predicts from."""
     upcoming = pd.DataFrame(bouts).reindex(columns=FIGHT_COLUMNS)
     upcoming["date"], upcoming["event_id"] = event["date"], event["event_id"]
     history = load_fights()
     history = history[history["date"] < event["date"]]
-    both = pd.concat([history.astype(object), upcoming.astype(object)], ignore_index=True).infer_objects()
-    both["date"] = pd.to_datetime(both["date"])
-    bios = upsert_fighters(load_fighters(), [bio for bio, _ in fighters.values()])
-    frame = pre_fight_stats(both, bios).iloc[len(history):].set_index("fight_id")
-    frame["R_odds"] = pd.Series({i: o["red"] for i, o in odds.items() if o}, dtype=float)
-    frame["B_odds"] = pd.Series({i: o["blue"] for i, o in odds.items() if o}, dtype=float)
-    frame["market_p_red"] = market_p_red(frame["R_odds"], frame["B_odds"])
-    return frame
+    fights = pd.concat([history.astype(object), upcoming.astype(object)], ignore_index=True).infer_objects()
+    fights["date"] = pd.to_datetime(fights["date"])
+    return fights, upsert_fighters(load_fighters(), [bio for bio, _ in fighters.values()])
+
+
+def debuting(row):
+    """The fighters with no earlier UFC fight."""
+    return [row[c + "fighter"] for c in ("R_", "B_") if pd.isna(row[c + "avg_SIG_STR_landed"])]
 
 
 def why_not(row):
-    """Why a fight has no prediction: {'reason', 'fighters'}, or None if it can have one."""
-    debuts = [row[c + "fighter"] for c in ("R_", "B_") if pd.isna(row[c + "avg_SIG_STR_landed"])]
-    if debuts:
-        return {"reason": "debut", "fighters": debuts}
+    """Why the model has no prediction for a fight: {'reason', 'fighters'}."""
+    if debuting(row):
+        return {"reason": "debut", "fighters": debuting(row)}
     missing = [row[c + "fighter"] for c in ("R_", "B_") if row[[n for n in NEEDED_COLUMNS if n.startswith(c)]].isna().any()]
-    return {"reason": "missing_stats", "fighters": missing} if missing else None
+    return {"reason": "missing_stats", "fighters": missing}
 
 
-def predict(frame):
-    """{fight_id: the prediction part of the JSON}"""
-    models = joblib.load(MODEL_PATH)
-    out = {i: {"prediction": None, "no_prediction": why_not(row)} for i, row in frame.iterrows()}
-    ready = add_diff_features(frame)
-    if ready.empty:
-        return out
-    # the stats + odds model needs a number; its answer is dropped below when there are no odds
-    preds = models.predict(ready.assign(market_p_red=ready["market_p_red"].fillna(0.5)))
-    usual = usual_methods(load_fights())
-    for fid, row in ready.iterrows():
-        p = preds.loc[fid]
-        has_odds = pd.notna(row["market_p_red"])
-        name = "stats_odds" if has_odds else "logistic_regression"
-        p_sim, outcomes = simulate_many(row, seed=int(fid[:8], 16))
-        out[fid] = {
-            "prediction": {"pick": "red" if p[name] >= 0.5 else "blue", "p_red": round(float(p[name]), 3),
-                           "model": "stats_odds" if has_odds else "stats_only"},
-            "other_models": {"stats_only": round(float(p["logistic_regression"]), 3),
-                             "decision_tree": round(float(p["decision_tree"]), 3),
-                             "betting_market": round(float(p["betting_market"]), 3) if has_odds else None,
-                             "markov_chain": round(p_sim, 3)},
-            "markov_outcomes": {k: round(v, 3) for k, v in sorted(outcomes.items())},
-            "win_methods": win_methods(row, outcomes, float(p[name]), usual),   # what the site shows
+def predict(fights, bios, ids):
+    """{fight_id: the prediction part of the JSON}. `ids` are the card's fights, `fights` also has the history."""
+    stats = pre_fight_stats(fights, bios).set_index("fight_id").loc[ids]
+    out = {i: {"debuts": debuting(row), "prediction": None, "no_prediction": why_not(row)} for i, row in stats.iterrows()}
+    for i, p in joblib.load(MODEL_PATH).predict(fights, bios, ids).iterrows():
+        out[i] = {
+            "debuts": out[i]["debuts"],
+            "prediction": {"pick": "red" if p["p_red"] >= 0.5 else "blue", "p_red": round(float(p["p_red"]), 4)},
+            "win_methods": win_methods(p),
         }
     return out
 
@@ -151,9 +154,11 @@ def main_event_photo(fid, info, earlier):
     return ufc.large_photo(info["profile"]) if info and info["profile"] else None
 
 
-def corner_json(bout, corner, fighters, info):
+def corner_json(bout, corner, fighters, info, career, last_five):
     fid = bout[f"{corner}_id"]
     bio, stats = fighters[fid]
+    # ufcstats says 0% when nobody ever tried: "no takedown defense" and "never needed it" aren't the same
+    stats = {k: None if k.endswith("_pct") and not v and career[k] is None else v for k, v in stats.items()}
     info = info or {}
     return {
         "name": bout[corner], "last_name": info.get("last_name"), "fighter_id": fid,
@@ -161,11 +166,8 @@ def corner_json(bout, corner, fighters, info):
         "rank": info.get("rank"), "champion": info.get("champion", False),
         "height_cm": none_if_nan(bio["height_cm"]), "reach_cm": none_if_nan(bio["reach_cm"]), "stance": bio["stance"],
         "dob": None if pd.isna(bio["dob"]) else bio["dob"].strftime("%Y-%m-%d"), **stats,
+        "ufc_record": career["ufc_record"], "last_fights": last_five,
     }
-
-
-def none_if_nan(x):
-    return None if pd.isna(x) else x
 
 
 def write_if_changed(path, data):
@@ -187,27 +189,46 @@ def save_numbers():
     write_if_changed(NUMBERS_PATH, {
         "fights": len(fights), "fighters": len({*fights["red_id"], *fights["blue_id"]}),
         "events": fights["event_id"].nunique(), "since": f"{fights['date'].min():%Y-%m-%d}",
-        "trained_on": int(joblib.load(MODEL_PATH).scaler.n_samples_seen_),
+        "trained_on": joblib.load(MODEL_PATH).trained_on,
     })
 
 
-def main():
-    event, bouts, fighters, earlier = scrape()
-    update_odds()
+def main(fight_night=False):
+    today = pd.Timestamp(datetime.now().date())
+    on_site, days = card_on_site(today)
+    if fight_night and days not in (-1, 0, 1):
+        print("No card this weekend.")
+        sys.exit(NO_CARD)
+    show_winners = days == -1 and today.day_name() != "Monday"
+    event, bouts, fighters, earlier = scrape(today, next_card=not show_winners)
+    if days == 0 and event and event["event_id"] != on_site:
+        show_winners = True     # it's still fight night, but ufcstats already has the results
+    update_past_cards()
     score_live_cards()
     save_numbers()
+    if show_winners:
+        print("The card that just ended stays on the site until Monday, with its winners.")
+        return
     if not bouts:
         print("No upcoming card announced.")
         return
-    ufc_bouts, api_bouts = ufc.card(event["date"]), api_odds()
+    ufc_bouts, starts = ufc.card(event["date"])
+    # without a start time, the day of the card counts as started
+    if datetime.now(timezone.utc) >= starts if starts else event["date"] <= today:
+        print("The first fight has started, so the picks stay as they are.")
+        return
+    api_bouts = api_odds()
+    get_ready(event, bouts)
     on_ufc = {b["fight_id"]: ufc.match_bout(b["red"], b["blue"], ufc_bouts) for b in bouts}
     for b in bouts:
         if ufc_bouts and not on_ufc[b["fight_id"]]:
             print(f"not found on ufc.com: {b['red']} vs {b['blue']}")
     odds = {b["fight_id"]: bout_odds(b, on_ufc[b["fight_id"]], api_bouts) for b in bouts}
-    preds = predict(build_frame(event, bouts, fighters, odds))
+    history, bios = with_history(event, bouts, fighters)
+    preds = predict(history, bios, [b["fight_id"] for b in bouts])
 
     # ufc.com's order (main event first); ufcstats doesn't keep the undercard in order
+    ranks = rank_lookup(history)
     order = [(u["red"]["name"], u["blue"]["name"]) for u in ufc_bouts]
     fights = []
     for i, b in enumerate(bouts):
@@ -217,7 +238,9 @@ def main():
         fights.append((place, {
             "fight_id": b["fight_id"], "weight_class": b["weight_class"], "title_bout": b["title_bout"],
             "rounds": b["scheduled_rounds"], "segment": segment,
-            "red": corner_json(b, "red", fighters, red), "blue": corner_json(b, "blue", fighters, blue),
+            **{c: corner_json(b, c, fighters, info, ufc_numbers(history, b[f"{c}_id"], event["date"]),
+                              last_fights(history, ranks, fighters[b[f"{c}_id"]][0], event["date"]))
+               for c, info in (("red", red), ("blue", blue))},
             "odds": odds[b["fight_id"]], **preds[b["fight_id"]],
         }))
     fights = [f for _, f in sorted(fights, key=lambda x: x[0])]
@@ -241,4 +264,6 @@ if __name__ == "__main__":
         load_dotenv()
     except ImportError:
         pass
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--fight-night", action="store_true")
+    main(**vars(ap.parse_args()))

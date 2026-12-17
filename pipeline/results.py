@@ -7,6 +7,7 @@ web/data/results.json has one entry per event, keyed by its ufcstats id:
   live: false  backtest: a model trained on fights up to 2022, run on events from 2023 on
 Each event has its whole card. Only fights with a winner, the model's number and the market's
 number count toward the score: the site shows the rest without a right or wrong.
+pipeline/details.py keeps what each fight's own page shows.
 Scored events are never changed or added twice. A live card replaces its own backtest.
 """
 import argparse
@@ -19,16 +20,15 @@ import pandas as pd
 from mma.data import add_odds, fights_with_odds, load_history, market_p_red
 from mma.features import add_diff_features
 from mma.history import load_fighters, load_fights, pre_fight_stats
-from mma.models import FightModels
+from mma.site_model import SiteModel
+from pipeline.details import add_last_fights, backtest_details, live_details, load_details, save_details
+from pipeline.last_fights import how_it_ended
 from pipeline.odds_history import load_odds
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "web" / "data"
 RESULTS_PATH = DATA_DIR / "results.json"
 CARDS_DIR = DATA_DIR / "cards"
 LAST_TRAINING_YEAR = 2022
-
-METHODS = {"KO/TKO": "ko", "TKO - Doctor's Stoppage": "ko", "Submission": "sub", "Decision - Unanimous": "ud",
-           "Decision - Split": "sd", "Decision - Majority": "md", "DQ": "dq"}
 
 
 def fights_and_odds(kaggle):
@@ -42,7 +42,7 @@ def fights_and_odds(kaggle):
 
 
 def training_data(kaggle):
-    """The fights with odds, a winner and both fighters' stats."""
+    """For the class project's models: the fights with odds, a winner and both fighters' stats."""
     return add_diff_features(fights_with_odds(fights_and_odds(kaggle)))
 
 
@@ -58,7 +58,7 @@ def past_bout(fight, p_red, market_red, debuts):
         "red": fight["red"], "redId": fight["red_id"], "blue": fight["blue"], "blueId": fight["blue_id"],
         "result": fight["result"], "weightClass": fight["weight_class"], "titleBout": bool(fight["title_bout"]),
         "modelRed": percent(p_red), "marketRed": percent(market_red), "debuts": debuts,
-        "method": METHODS.get(fight["method"], "other"), "round": int(fight["round"]), "time": fight["time"],
+        "method": how_it_ended(fight["method"]), "round": int(fight["round"]), "time": fight["time"],
     }
 
 
@@ -106,22 +106,21 @@ def save_results(events):
 
 
 def backtest():
-    kaggle = load_history()
-    data = training_data(kaggle)
-    models = FightModels().fit(data[data["date"].dt.year <= LAST_TRAINING_YEAR])
-    fights = fights_and_odds(kaggle)
+    every_fight, fighters = load_fights(), load_fighters()
+    model = SiteModel().fit(every_fight[every_fight["date"].dt.year <= LAST_TRAINING_YEAR], fighters)
+    fights = fights_and_odds(load_history())
     fights = fights[fights["date"].dt.year > LAST_TRAINING_YEAR]
 
-    ready = add_diff_features(fights)
-    # like the weekly job: stats + odds, or stats only for a fight the market has no number for
-    preds = models.predict(ready.assign(market_p_red=ready["market_p_red"].fillna(0.5)))
-    p_red = preds["stats_odds"].where(ready["market_p_red"].notna(), preds["logistic_regression"])
-    model_red = dict(zip(ready["fight_id"], p_red))
+    predictions = model.predict(every_fight, fighters, fights["fight_id"])
+    model_red = predictions["p_red"]
     chances = {i: (model_red.get(i, np.nan), market) for i, market in zip(fights["fight_id"], fights["market_p_red"])}
     debuts = {f["fight_id"]: [f[name] for name, corner in (("red", "R_"), ("blue", "B_"))
                               if pd.isna(f[corner + "avg_SIG_STR_landed"])] for _, f in fights.iterrows()}
 
     events = {e["eventId"]: e for e in load_results() if e["live"]}
+    live = {b["id"] for e in events.values() for b in e["bouts"]}
+    details = {**backtest_details(every_fight, fighters, predictions), **{i: d for i, d in load_details().items() if i in live}}
+    save_details(add_last_fights(details, every_fight, fighters))
     for event_id, card in fights.groupby("event_id"):
         if event_id not in events:
             events[event_id] = score_event(card, chances, debuts, live=False)
@@ -133,7 +132,7 @@ def backtest():
 def score_live_cards():
     """Score published cards whose event is over. Returns how many were added."""
     events = {e["eventId"]: e for e in load_results()}
-    fights, added = load_fights(), 0
+    fights, details, added = load_fights(), load_details(), 0
     for path in sorted(CARDS_DIR.glob("*.json")):
         card = json.loads(path.read_text(encoding="utf-8"))
         event_id = card["event_id"]
@@ -145,8 +144,7 @@ def score_live_cards():
             model = f["prediction"]["p_red"] if f["prediction"] else np.nan
             market = float(market_p_red(f["odds"]["red"], f["odds"]["blue"])) if f["odds"] else np.nan
             chances[f["fight_id"]] = (model, market)
-            why = f.get("no_prediction") or {}
-            debuts[f["fight_id"]] = why["fighters"] if why.get("reason") == "debut" else []
+            debuts[f["fight_id"]] = f["debuts"]
         # ufcstats can list the corners the other way round once the fight is over
         card_red = {f["fight_id"]: f["red"]["fighter_id"] for f in card["fights"]}
         for fid, red_id in zip(finished["fight_id"], finished["red_id"]):
@@ -154,6 +152,8 @@ def score_live_cards():
                 chances[fid] = tuple(1 - p for p in chances[fid])
         scored = score_event(finished, chances, debuts, live=True)
         if scored:
+            red_ids = dict(zip(finished["fight_id"], finished["red_id"]))
+            details.update({f["fight_id"]: live_details(f, red_ids[f["fight_id"]]) for f in card["fights"] if f["fight_id"] in red_ids})
             events[event_id] = scored
             added += 1
             counted = [b for b in scored["bouts"] if b["result"] in ("red", "blue")
@@ -161,6 +161,7 @@ def score_live_cards():
             right = sum((b["modelRed"] >= 50) == (b["result"] == "red") for b in counted)
             print(f"scored {card['event']}: {right} of {len(counted)} right")
     if added:
+        save_details(add_last_fights(details, fights, load_fighters()))
         save_results(list(events.values()))
     return added
 

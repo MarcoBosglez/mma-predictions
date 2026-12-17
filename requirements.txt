@@ -10,3 +10,5 @@ playwright      # opens the Edge or Chrome already installed, no extra download
 pycountry
 python-dotenv
 matplotlib
+ipykernel       # to run the notebooks in VS Code
+jinja2          # the notebooks' formatted tables

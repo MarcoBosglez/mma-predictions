@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale } from "@/components/providers/locale-provider";
-import type { Bout } from "@/lib/data";
+import type { AnyBout } from "@/lib/data";
 import { readMethods, WIN_METHODS, type Side } from "@/lib/derive";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ function Half({ side, pct, top }: { side: Side; pct: number; top: boolean }) {
 
 // Each fighter's chance of winning by KO/TKO, submission or decision. The
 // bars grow from the middle toward their corner; the likeliest is solid.
-export function MethodChart({ bout, className }: { bout: Bout; className?: string }) {
+export function MethodChart({ bout, className }: { bout: AnyBout; className?: string }) {
   const { t } = useLocale();
   const methods = readMethods(bout);
   if (!methods) return null;

@@ -1,4 +1,7 @@
-"""Logistic regression, decision tree and the stats + odds model, same settings as the notebook."""
+"""The class project's models: logistic regression, decision tree and stats + odds, same settings as the notebook.
+
+The site doesn't use these, see mma/site_model.py. `python -m pipeline.train --evaluate` compares them.
+"""
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -29,7 +32,7 @@ class FightModels:
         return pd.DataFrame(self.scaler.transform(frame[FEATURES]), columns=FEATURES, index=frame.index)
 
     def predict(self, frame):
-        """Returns a DataFrame of P(red wins) per model. 'stats_odds' is the headline prediction."""
+        """Returns a DataFrame of P(red wins) per model. 'stats_odds' did best in the presentation."""
         X = self._scaled(frame)
         return pd.DataFrame({
             "stats_odds": self.lr_odds.predict_proba(np.c_[X.values, market_logit(frame)])[:, 1],

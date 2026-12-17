@@ -1,6 +1,6 @@
 // The single entry point for i18n — components import from here.
 export type { Locale, Dictionary } from "./types";
-export { LOCALE_COOKIE, LOCALES } from "./types";
+export { inLocale, LOCALE_COOKIE, LOCALE_HEADER, LOCALES, withoutLocale } from "./types";
 
 import type { Locale, Dictionary } from "./types";
 import { en } from "./en";

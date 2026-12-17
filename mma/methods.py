@@ -1,4 +1,6 @@
-"""How each fighter would win: KO/TKO, submission or decision.
+"""How each fighter would win: KO/TKO, submission or decision, from the class project's simulator.
+
+The site's own model works this out without the simulator (see mma/site_model.py).
 
 The simulator alone is too sure of itself: a fighter with no UFC knockouts gets a 0% chance of
 one, and when it says "88% by KO" it happens about half the time. So its answer is blended with

@@ -3,12 +3,12 @@ import { Anton, Archivo_Narrow, IBM_Plex_Mono, Inter_Tight } from "next/font/goo
 import "./globals.css";
 
 import { LocaleProvider } from "@/components/providers/locale-provider";
+import { BackToTop } from "@/components/chrome/back-to-top";
 import { Notice } from "@/components/chrome/notice";
 import { SiteFooter } from "@/components/chrome/site-footer";
 import { SiteHeader } from "@/components/chrome/site-header";
-import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
-import { AUTHOR, GITHUB } from "@/lib/site";
+import { AUTHOR, GITHUB, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Headlines, names and big numbers.
 const anton = Anton({
@@ -41,13 +41,15 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: { default: "MMA Preds", template: "%s · MMA Preds" },
-    description: DICTIONARIES[await getLocale()].description,
-    authors: [{ name: AUTHOR, url: GITHUB }],
-  };
-}
+// Each page adds its own title and description with pageMeta (lib/seo.ts).
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  applicationName: SITE_NAME,
+  authors: [{ name: AUTHOR, url: GITHUB }],
+  // The code Google Search Console gives to prove the site is mine.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+};
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
@@ -68,6 +70,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <SiteFooter />
             </div>
           </div>
+          <BackToTop />
         </LocaleProvider>
       </body>
     </html>

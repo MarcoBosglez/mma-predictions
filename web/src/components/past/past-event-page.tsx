@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { PastFight } from "@/components/past/past-fight";
+import { FightCard } from "@/components/fight/fight-card";
 import { BacktestNote, Score } from "@/components/past/score";
 import { useLocale } from "@/components/providers/locale-provider";
 import type { PastEvent } from "@/lib/data";
@@ -25,7 +25,7 @@ export function PastEventPage({ event }: { event: PastEvent }) {
 
       <p className="kicker mt-5 text-model">
         {event.series && <>{event.series} · </>}
-        {weekdayDate(event.date, locale)} {event.date.slice(0, 4)}
+        {weekdayDate(event.date, locale)} {event.date.slice(0, 4)} · {t.past.event}
       </p>
       <h1 className="mt-2 font-display text-[clamp(34px,7vw,68px)] leading-none tracking-[.005em] text-balance uppercase">
         {event.title}
@@ -56,7 +56,7 @@ export function PastEventPage({ event }: { event: PastEvent }) {
 
       <div className="mt-5 flex flex-col gap-3">
         {event.bouts.map((bout) => (
-          <PastFight key={bout.id} bout={bout} />
+          <FightCard key={bout.id} bout={bout} past={bout} date={event.date} as="h2" />
         ))}
       </div>
     </main>

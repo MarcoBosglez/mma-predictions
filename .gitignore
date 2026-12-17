@@ -12,7 +12,7 @@ venv/
 data/raw/
 data/cache/
 data/history/
-data/weekly.log
+data/*.log
 *.zip
 
 # the model: kept off GitHub, see "What's in the repo" in the README

@@ -26,11 +26,10 @@ function runningAxis(points: AccuracyRow[]): Axis {
   return { min, max, ticks: Array.from({ length: (max - min) / 10 + 1 }, (_, i) => min + i * 10) };
 }
 
-// Blue = the model won the night, orange = the market did. The letter
-// says the same without color.
+// The color of whoever won the night. The letter says the same without color.
 const NIGHT: Record<Verdict, { fill: string; letter: string }> = {
-  model: { fill: "var(--win)", letter: "W" },
-  market: { fill: "var(--loss)", letter: "L" },
+  model: { fill: "var(--model)", letter: "W" },
+  market: { fill: "var(--market)", letter: "L" },
   even: { fill: "var(--ink2)", letter: "=" },
 };
 
@@ -147,7 +146,7 @@ export function AccuracyChart({ points, mode }: { points: AccuracyRow[]; mode: C
                 {last.modelRunning.toFixed(1)}%
               </text>
               <text x={endX} y={marketEnd + 4} fill="var(--market)">
-                {roomy && `${t.common.market} `}
+                {roomy && `${t.common.odds} `}
                 {last.marketRunning.toFixed(1)}%
               </text>
             </g>

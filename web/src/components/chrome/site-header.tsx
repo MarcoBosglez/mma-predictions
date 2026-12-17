@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import { LanguageButton } from "@/components/chrome/language-button";
 import { Logo } from "@/components/chrome/logo";
 import { useLocale } from "@/components/providers/locale-provider";
+import { withoutLocale } from "@/lib/i18n/dictionaries";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const { t } = useLocale();
-  const pathname = usePathname();
+  const pathname = withoutLocale(usePathname());
 
   const items = [
     { href: "/", label: t.nav.nextCard },

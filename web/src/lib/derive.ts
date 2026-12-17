@@ -1,8 +1,8 @@
-import type { AccuracyPoint, Bout, MethodChances, PastBout, PastEvent, WinMethod } from "@/lib/data";
+import type { AccuracyPoint, AnyBout, Bout, MethodChances, PastBout, PastEvent, WinMethod } from "@/lib/data";
 
 export type Side = "red" | "blue";
 // modelOnly: the market hasn't posted the fight. noPick: the model has no
-// UFC fights to go on for one of the two.
+// earlier fight to go on for one of the two.
 export type BoutKind = "agree" | "upset" | "flip" | "modelOnly" | "noPick";
 
 // A chance split between the two corners, in whole percents.
@@ -23,39 +23,39 @@ function toSplit(redPct: number): Split {
   return { red, blue, side, pct: side === "red" ? red : blue };
 }
 
+export const isCoinFlip = (bout: Pick<Bout, "modelRed">) =>
+  bout.modelRed !== undefined && Math.abs(bout.modelRed - 50) < COIN_FLIP_MARGIN;
+
 export function readBout(bout: Pick<Bout, "modelRed" | "marketRed">) {
   const model = bout.modelRed === undefined ? null : toSplit(bout.modelRed);
   const market = bout.marketRed === undefined ? null : toSplit(bout.marketRed);
 
   let kind: BoutKind = "agree";
   if (!model || bout.modelRed === undefined) kind = "noPick";
+  else if (isCoinFlip(bout)) kind = "flip";
   else if (!market) kind = "modelOnly";
-  else if (Math.abs(bout.modelRed - 50) < COIN_FLIP_MARGIN) kind = "flip";
   else if (model.side !== market.side) kind = "upset";
 
-  // How far apart they are, and the fighter the model rates higher than
-  // the market does.
-  const diff = model && market ? model.red - market.red : null;
-  const gap = diff === null ? null : { points: Math.abs(diff), side: (diff >= 0 ? "red" : "blue") as Side };
-
-  return { model, market, kind, gap };
+  return { model, market, kind };
 }
 
 export const WIN_METHODS: WinMethod[] = ["ko", "sub", "dec"];
 
-// Whole percents that still add up to `total`: round down, then give the
-// points left over to the biggest remainders.
+// Whole percents that still add up to `total`, and never 0: anything can
+// happen in a fight. Start everyone at 1, then give out the rest one point
+// at a time to whoever is furthest below their exact chance.
 function roundTo(total: number, chances: MethodChances): MethodChances {
-  const whole = { ko: Math.floor(chances.ko), sub: Math.floor(chances.sub), dec: Math.floor(chances.dec) };
-  const left = total - whole.ko - whole.sub - whole.dec;
-  const byRemainder = [...WIN_METHODS].sort((a, b) => chances[b] - whole[b] - (chances[a] - whole[a]));
-  byRemainder.slice(0, Math.max(0, left)).forEach((method) => whole[method]++);
+  const whole: MethodChances = { ko: 1, sub: 1, dec: 1 };
+  for (let left = total - 3; left > 0; left--) {
+    const next = WIN_METHODS.reduce((a, b) => (chances[b] - whole[b] > chances[a] - whole[a] ? b : a));
+    whole[next]++;
+  }
   return whole;
 }
 
 // How the model thinks the fight ends: each corner's chance of winning by
 // KO/TKO, submission and decision. The six add up to 100.
-export function readMethods(bout: Bout) {
+export function readMethods(bout: AnyBout) {
   const { model } = readBout(bout);
   if (!model || !bout.methods) return null;
   const chances = { red: roundTo(model.red, bout.methods.red), blue: roundTo(model.blue, bout.methods.blue) };
@@ -75,6 +75,12 @@ export function readPastBout(bout: PastBout) {
   const read = readBout(bout);
   const winner: Side | null = bout.result === "red" || bout.result === "blue" ? bout.result : null;
   return { ...read, winner, scored: winner !== null && read.model !== null && read.market !== null };
+}
+
+// Whether the model called it. Undefined without a pick or a winner.
+export function pickedRight(bout: PastBout) {
+  const { model, winner } = readPastBout(bout);
+  return model && winner ? model.side === winner : undefined;
 }
 
 export function scoreCard(bouts: PastBout[]) {

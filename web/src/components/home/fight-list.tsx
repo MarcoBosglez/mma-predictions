@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FightCard } from "@/components/home/fight-card";
+import { FightCard } from "@/components/fight/fight-card";
 import { useLocale } from "@/components/providers/locale-provider";
 import { PillButton } from "@/components/ui/pill-button";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -19,7 +19,7 @@ export function FightList({ card }: { card: Card }) {
   return (
     <section id="card" className="mt-11 scroll-mt-6">
       <SectionHeading
-        title={t.card.title}
+        title={card.results ? t.card.overTitle : t.card.title}
         meta={t.card.meta(weekdayDate(card.date, locale).replace(",", ""), shortDate(card.updated, locale))}
       />
 
@@ -31,19 +31,12 @@ export function FightList({ card }: { card: Card }) {
             </PillButton>
           ))}
         </div>
-        <div className="flex gap-4 text-[12.5px] font-bold text-ink2">
-          <span className="inline-flex items-center gap-1.5">
-            <i aria-hidden="true" className="h-2 w-[18px] bg-model" /> {t.common.model}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <i aria-hidden="true" className="h-2 w-[18px] bg-market" /> {t.common.market}
-          </span>
-        </div>
+        <p className="text-[12.5px] text-ink2">{t.card.oddsHint}</p>
       </div>
 
       <div className="mt-3.5 flex flex-col gap-3">
         {boutsIn(tab).map((bout) => (
-          <FightCard key={bout.id} bout={bout} date={card.date} />
+          <FightCard key={bout.id} bout={bout} past={card.results?.[bout.id]} date={card.date} />
         ))}
       </div>
     </section>

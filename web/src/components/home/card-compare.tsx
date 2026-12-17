@@ -3,48 +3,14 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useLocale } from "@/components/providers/locale-provider";
-import { Avatar } from "@/components/ui/avatar";
-import { ResultBadge } from "@/components/ui/result-badge";
+import { PickRow } from "@/components/ui/pick-row";
 import { SectionHeading } from "@/components/ui/section-heading";
-import type { Card, PastEvent, PastFighter } from "@/lib/data";
-import { readBout, readPastBout, scoreCard, summarize } from "@/lib/derive";
+import type { Card, Fight, PastEvent } from "@/lib/data";
+import { pickedRight, scoreCard, summarize } from "@/lib/derive";
 import { shortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const FIGHTS_SHOWN = 5;
-
-type Fight = {
-  id: string;
-  red: PastFighter;
-  blue: PastFighter;
-  modelRed?: number;
-  marketRed?: number;
-  right?: boolean; // last card only
-};
-
-// One line per fight: who the model picks, over whom, and how sure it is.
-function PickRow({ fight }: { fight: Fight }) {
-  const { t } = useLocale();
-  const { model } = readBout(fight);
-  const pick = model && fight[model.side];
-  const other = model?.side === "red" ? fight.blue : fight.red;
-  return (
-    <li className="flex items-center gap-3 border-t border-line py-2 first:border-t-0">
-      <Avatar fighter={pick ?? fight.red} picked={pick !== null} className="size-9" />
-      <span className="min-w-0 flex-1 text-sm leading-snug">
-        {pick ? (
-          <>
-            <b>{pick.lastName}</b> <span className="text-ink2">{t.compare.over(other.lastName)}</span>
-          </>
-        ) : (
-          <span className="text-ink2">{t.compare.noPick(fight.red.lastName, fight.blue.lastName)}</span>
-        )}
-      </span>
-      {model && <span className="font-mono text-[13px] font-bold text-model">{model.pct}%</span>}
-      {fight.right !== undefined && <ResultBadge right={fight.right} />}
-    </li>
-  );
-}
 
 function Panel({
   label,
@@ -60,7 +26,7 @@ function Panel({
   title: string;
   when: string;
   stats: { label: string; value: string; className?: string }[];
-  fights: Fight[];
+  fights: Fight["others"];
   href: string;
 }) {
   const { t } = useLocale();
@@ -101,6 +67,7 @@ export function CardCompare({ last, next }: { last: PastEvent; next: Card }) {
   const score = scoreCard(last.bouts);
   const before = summarize(last.bouts);
   const now = summarize(next.bouts);
+  const results = next.results && scoreCard(Object.values(next.results));
   const shared = ({ averagePct, against }: ReturnType<typeof summarize>) => [
     { label: t.compare.average, value: `${averagePct}%` },
     { label: t.compare.against, value: String(against) },
@@ -119,10 +86,7 @@ export function CardCompare({ last, next }: { last: PastEvent; next: Card }) {
             { label: t.compare.right, value: `${score.model}/${score.fights}`, className: "text-model" },
             ...shared(before),
           ]}
-          fights={last.bouts.map((bout) => {
-            const { model, winner, scored } = readPastBout(bout);
-            return { ...bout, right: scored ? model?.side === winner : undefined };
-          })}
+          fights={last.bouts.map((bout) => ({ ...bout, right: pickedRight(bout) }))}
           href={`/past/${last.id}`}
         />
         <Panel
@@ -131,10 +95,15 @@ export function CardCompare({ last, next }: { last: PastEvent; next: Card }) {
           title={next.title}
           when={shortDate(next.date, locale)}
           stats={[
-            { label: t.compare.picks, value: `${now.picks}/${next.bouts.length}`, className: "text-model" },
+            results
+              ? { label: t.compare.right, value: `${results.model}/${results.fights}`, className: "text-model" }
+              : { label: t.compare.picks, value: `${now.picks}/${next.bouts.length}`, className: "text-model" },
             ...shared(now),
           ]}
-          fights={next.bouts}
+          fights={next.bouts.map((bout) => {
+            const past = next.results?.[bout.id];
+            return { ...bout, right: past && pickedRight(past) };
+          })}
           href="#card"
         />
       </div>
