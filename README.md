@@ -45,7 +45,7 @@ The site's picks come from a newer logistic regression that never sees the odds,
 | Predictor (same 1,444 fights) | Accuracy |
 |---|---|
 | Betting favorite | 69.7% |
-| **The website's model**, stats only | **66.8%** |
+| **The website's model**, stats only | **67.5%** |
 | The class project's logistic regression, stats only | 63.6% |
 
 Leaving the odds out costs about 3 points. With them in, the model mostly repeats the favorite. The stats it uses are the part I keep private.
@@ -54,8 +54,8 @@ The site also picks UFC debuts, which the table leaves out. There the model only
 
 | On the site, 2023–December 2026 | Fights | The website's model | Betting favorite |
 |---|---|---|---|
-| Every fight with a pick | 1,824 | **66.4%** | 69.7% |
-| Only UFC debuts | 352 | 64.5% | 69.9% |
+| Every fight with a pick | 1,824 | **66.7%** | 69.7% |
+| Only UFC debuts | 352 | 63.6% | 69.9% |
 
 ## What's in the repo
 
@@ -244,7 +244,7 @@ What I tried and what worked is in the private version.
 
 ## Disclaimer
 
-For entertainment and educational purposes only. **This is not betting advice.** This project is not affiliated with the UFC. The site's model picked about 66% of past fights right, less than the betting favorite, and accuracy doesn't mean a bet would make money: the bookmakers' cut is built into the odds, and this model was never tested for profit.
+For entertainment and educational purposes only. **This is not betting advice.** This project is not affiliated with the UFC. The site's model picked about 67% of past fights right, less than the betting favorite, and accuracy doesn't mean a bet would make money: the bookmakers' cut is built into the odds, and this model was never tested for profit.
 
 ## Credits
 
