@@ -15,6 +15,7 @@ export function SiteHeader() {
   const items = [
     { href: "/", label: t.nav.nextCard },
     { href: "/past", label: t.nav.past },
+    { href: "/search", label: t.nav.search },
     { href: "/about", label: t.nav.about },
   ];
 

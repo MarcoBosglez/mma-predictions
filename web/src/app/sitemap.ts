@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     { path: "/", lastModified: nextCard.updated },
     { path: "/past", lastModified: lastCard.date },
+    { path: "/search", lastModified: lastCard.date },
     { path: "/about" },
     ...pastEvents.map((event) => ({ path: `/past/${event.id}`, lastModified: event.date })),
     ...fightPages.map((fight) => ({ path: `/fights/${fight.slug}`, lastModified: fight.updated })),

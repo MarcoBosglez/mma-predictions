@@ -16,7 +16,7 @@ export type Split = {
 // Model picks within this many points of 50 are coin flips.
 const COIN_FLIP_MARGIN = 3;
 
-function toSplit(redPct: number): Split {
+export function toSplit(redPct: number): Split {
   const red = Math.round(redPct);
   const blue = 100 - red;
   const side: Side = redPct >= 50 ? "red" : "blue";

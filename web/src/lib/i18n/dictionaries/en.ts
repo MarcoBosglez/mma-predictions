@@ -31,8 +31,13 @@ export const en: Dictionary = {
       title: "How the UFC Prediction Model Works",
       description: `The machine learning model behind Mantis, made by a student: trained on ${trainedOn} UFC fights and tested on ${testedOn} it had never seen. How it picks and how often it's right.`,
     }),
+    search: {
+      title: "Search UFC Fights by Fighter",
+      description:
+        "Find a fighter's UFC fights on Mantis: every card since January 2026 and the next one, with the model's pick, the result and a link to the fighter's UFC Stats profile.",
+    },
   },
-  nav: { label: "Main", nextCard: "Next card", past: "Past cards", about: "About" },
+  nav: { label: "Main", nextCard: "Next card", past: "Past cards", search: "Search", about: "About" },
   backToTop: "Back to top",
   switchLanguage: "cambiar a español",
   logo: { tagline: "made by @marcobglz", home: "Mantis, home" },
@@ -310,6 +315,21 @@ export const en: Dictionary = {
       differentNote: (right, fights, odds) =>
         `Our pick won ${right} of ${fights} fights. The odds gave those fighters a ${odds} chance on average.`,
     },
+  },
+  search: {
+    title: "Search fights",
+    intro: "Type a fighter's name to find their fights on this site: every UFC card since January 2026 and the next card.",
+    label: "Fighter's name",
+    placeholder: "For example, Diego Lopes",
+    hint: "Type at least two letters.",
+    found: (fighters, fights) =>
+      `${fighters} ${fighters === 1 ? "fighter" : "fighters"}, ${fights} ${fights === 1 ? "fight" : "fights"}`,
+    none: (query) => `No fighter on this site matches "${query}".`,
+    more: (n) => `${n} more ${n === 1 ? "fighter matches" : "fighters match"}. Type more of the name to see fewer.`,
+    fights: (n) => `${n} ${n === 1 ? "fight" : "fights"} on this site`,
+    profile: "UFC Stats profile",
+    nextCard: "Next card",
+    vs: (opponent) => `vs ${opponent}`,
   },
   notFound: {
     title: "Page not found",

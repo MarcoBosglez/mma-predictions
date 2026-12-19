@@ -32,8 +32,9 @@ export type Dictionary = {
     event: (event: { event: string; date: string; model: number; fights: number }) => PageLabel;
     fight: (fight: FightLabel) => PageLabel;
     about: (trainedOn: string, testedOn: string) => PageLabel;
+    search: PageLabel;
   };
-  nav: { label: string; nextCard: string; past: string; about: string };
+  nav: { label: string; nextCard: string; past: string; search: string; about: string };
   backToTop: string;
   switchLanguage: string; // written in the language it switches to
   logo: { tagline: string; home: string };
@@ -223,6 +224,20 @@ export type Dictionary = {
       different: string;
       differentNote: (right: string, fights: string, odds: string) => string;
     };
+  };
+  search: {
+    title: string;
+    intro: string;
+    label: string; // above the box
+    placeholder: string;
+    hint: string; // before two letters are typed
+    found: (fighters: number, fights: number) => string;
+    none: (query: string) => string;
+    more: (fighters: number) => string; // matches that aren't shown
+    fights: (n: number) => string; // under a fighter's name
+    profile: string; // link to their page on ufcstats.com
+    nextCard: string;
+    vs: (opponent: string) => string; // a fight that hasn't happened yet
   };
   notFound: { title: string; body: string };
   footer: {

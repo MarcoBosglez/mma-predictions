@@ -33,8 +33,13 @@ export const es: Dictionary = {
       title: "Cómo funciona el modelo de predicciones UFC",
       description: `El modelo de machine learning detrás de Mantis, hecho por un estudiante: aprendió de ${trainedOn} peleas de UFC y se probó con ${testedOn} que nunca había visto.`,
     }),
+    search: {
+      title: "Buscar peleas de UFC por peleador",
+      description:
+        "Encuentra las peleas de UFC de un peleador en Mantis: todas las carteleras desde enero de 2026 y la próxima, con la predicción del modelo, el resultado y un enlace a su perfil en UFC Stats.",
+    },
   },
-  nav: { label: "Principal", nextCard: "Próxima", past: "Pasadas", about: "Acerca de" },
+  nav: { label: "Principal", nextCard: "Próxima", past: "Pasadas", search: "Buscar", about: "Acerca de" },
   backToTop: "Volver arriba",
   switchLanguage: "switch to English",
   logo: {
@@ -316,6 +321,22 @@ export const es: Dictionary = {
       differentNote: (right, fights, odds) =>
         `Nuestra elección ganó ${right} de ${fights} peleas. Los momios les daban a esos peleadores un ${odds} de probabilidad en promedio.`,
     },
+  },
+  search: {
+    title: "Buscar peleas",
+    intro: "Escribe el nombre de un peleador para encontrar sus peleas en este sitio: todas las carteleras de UFC desde enero de 2026 y la próxima.",
+    label: "Nombre del peleador",
+    placeholder: "Por ejemplo, Diego Lopes",
+    hint: "Escribe al menos dos letras.",
+    found: (fighters, fights) =>
+      `${fighters} ${fighters === 1 ? "peleador" : "peleadores"}, ${fights} ${fights === 1 ? "pelea" : "peleas"}`,
+    none: (query) => `Ningún peleador de este sitio coincide con "${query}".`,
+    more: (n) =>
+      `${n === 1 ? "Coincide 1 peleador más" : `Coinciden ${n} peleadores más`}. Escribe más del nombre para ver menos.`,
+    fights: (n) => `${n} ${n === 1 ? "pelea" : "peleas"} en este sitio`,
+    profile: "Perfil en UFC Stats",
+    nextCard: "Próxima cartelera",
+    vs: (opponent) => `vs ${opponent}`,
   },
   notFound: {
     title: "Página no encontrada",

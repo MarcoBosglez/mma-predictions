@@ -226,6 +226,7 @@ Register-ScheduledTask "MMA Preds fight night" -Action $action -Trigger $weekend
 - [x] Feed the home page from `predictions.json` instead of the sample data.
 - [x] **Home:** the next card with our pick for every fight, and the winners once it's over.
 - [x] **Past cards:** every 2026 card by month, with each fight's picks and result.
+- [x] **Search:** type a fighter's name to find their fights since 2026 and on the next card, with a link to their UFC Stats profile.
 - [x] **Fight page:** one for every fight on the next card and in 2026, with both fighters' career stats side by side.
 - [x] **About page:** who made it, the numbers and how it works.
 - [x] **Disclaimer** on every page.

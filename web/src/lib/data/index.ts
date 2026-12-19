@@ -23,6 +23,8 @@ import type {
   PastEvent,
   PastEventRow,
   PastFighter,
+  SearchFight,
+  SearchIndex,
   Season,
   Band,
   Tape,
@@ -65,6 +67,7 @@ type RawDetails = { rounds: number | null; win_methods: RawMethods | null; red: 
 
 type RawFighter = RawTape & {
   name: string;
+  fighter_id: string; // on ufcstats.com
   last_name: string | null;
   country: string | null;
   flag: string | null;
@@ -379,6 +382,50 @@ export function getFight(slug: string): Fight | undefined {
 for (const slug of notesBySlug.keys()) {
   if (!getFight(slug)) console.warn(`src/data/notes.ts: there is no fight at /fights/${slug}`);
 }
+
+// Every fight with a page for the search, newest first, and their fighters once each.
+function searchIndex(): SearchIndex {
+  const fighters: SearchIndex["fighters"] = {};
+  // The next card's own photos first: fighters.json may not have someone yet.
+  const keep = (id: string, name: string, photo?: string) => {
+    const past = toPastFighter(id, name);
+    fighters[id] ??= { name, lastName: past.lastName, photo: photo ?? past.photo };
+    return id;
+  };
+  const next: SearchFight[] = upcoming.map((b) => {
+    const raw = rawFights.find((f) => f.fight_id === b.id)!;
+    return {
+      slug: b.slug,
+      date: nextCard.date,
+      series: nextCard.series,
+      title: nextCard.title,
+      weightClass: b.weightClass,
+      red: keep(raw.red.fighter_id, b.red.name, b.red.photo),
+      blue: keep(raw.blue.fighter_id, b.blue.name, b.blue.photo),
+      modelRed: b.modelRed,
+    };
+  });
+  const past = (results.events as RawPastEvent[])
+    .filter((e) => e.date >= PAST_CARDS_FROM)
+    .reverse()
+    .flatMap((e) =>
+      e.bouts.map(
+        (b): SearchFight => ({
+          slug: fightSlug(b.red, b.blue, e.date),
+          date: e.date,
+          ...splitName(e.event),
+          weightClass: toWeightClass(b.weightClass),
+          red: keep(b.redId, b.red),
+          blue: keep(b.blueId, b.blue),
+          modelRed: b.modelRed ?? undefined,
+          result: b.result,
+        }),
+      ),
+    );
+  return { fighters, fights: [...next, ...past] };
+}
+
+export const search = searchIndex();
 
 // Every fight with a page, for the sitemap.
 export const fightPages = [

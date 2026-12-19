@@ -208,3 +208,20 @@ export type Numbers = {
   since: string; // date of the first event
   trained_on: number;
 };
+
+// The search page: every fight with a page, newest first. Each fighter is kept once, by their ufcstats id.
+export type SearchFighter = Pick<PastFighter, "name" | "lastName" | "photo">;
+
+export type SearchFight = {
+  slug: string;
+  date: string;
+  series?: string; // the event, split like PastEvent's
+  title: string;
+  weightClass: WeightClass;
+  red: string; // ufcstats ids, in SearchIndex.fighters
+  blue: string;
+  modelRed?: number;
+  result?: Outcome; // missing until it's fought
+};
+
+export type SearchIndex = { fighters: Record<string, SearchFighter>; fights: SearchFight[] };
