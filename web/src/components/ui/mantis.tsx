@@ -1,6 +1,6 @@
 // The logo: a green mantis from the side, with its front legs up. The colors are
 // written out because the link preview images can't read the ones in globals.css.
-// src/app/icon.svg is its head from the front, for sizes where the whole figure is too small.
+// src/app/icon.svg (the favicon) is the same drawing on that background: change both together.
 const GREEN = "#3ddc97";
 const SHADE = "#1f9f6b"; // the legs on the far side
 const GAP = "#0e1730"; // the page's background, between the parts that overlap
